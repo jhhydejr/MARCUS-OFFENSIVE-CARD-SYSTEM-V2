@@ -6,7 +6,7 @@ import math
 import re
 import shutil
 import xml.etree.ElementTree as ET
-from dataclasses import dataclass, asdict
+from dataclasses import dataclass, asdict, replace
 from pathlib import Path
 from typing import Any
 
@@ -1560,6 +1560,54 @@ class MarcusSystem:
             index[drawing_id] = item
         return index
 
+    def _field_alignment_rule(self, rule_id: str) -> dict[str, Any]:
+        layer_path = self.root / self.catalog["formation_layer_registry"]["file"]
+        layer = json.loads(layer_path.read_text(encoding="utf-8"))
+        matches = [rule for rule in layer["field_alignment_rules"]
+                   if rule["object_id"] == rule_id and rule["status"] == "COACH_APPROVED"]
+        if len(matches) != 1:
+            raise MarcusError(f"Missing unique approved field alignment rule: {rule_id}")
+        return matches[0]
+
+    def _apply_base_slot_alignments(
+        self, coordinates: list[PlayerCoordinate], drawing_id: str,
+    ) -> list[PlayerCoordinate]:
+        rule = self._field_alignment_rule("ALIGN-H-BASE-MIDPOINT-001")
+        if drawing_id not in rule["base_drawing_ids"]:
+            return coordinates
+        players = {item.player: item for item in coordinates}
+        center = players["C"]
+
+        def same_side_midpoint(name: str, outside_reference: str,
+                               allow_attached_y: bool = False) -> None:
+            slot = players[name]
+            side = 1 if slot.x > center.x else -1
+            if slot.x == center.x or slot.y <= center.y:
+                raise MarcusError(f"Base {name} requires a stored off-ball alignment and a defined side")
+            # Mirrored assets retain player identities; use physical sides.
+            outside, = [players[n] for n in ("X", "Z")
+                        if side * (players[n].x - center.x) > 0]
+            tackle, = [players[n] for n in ("LT", "RT")
+                       if side * (players[n].x - center.x) > 0]
+            if outside_reference == "H":
+                outside = players["H"]
+            elif outside_reference != "SAME_SIDE_X_OR_Z":
+                raise MarcusError(f"Unknown approved slot reference: {outside_reference}")
+            inside = tackle
+            y = players["Y"]
+            if (allow_attached_y and drawing_id in rule["attached_on_ball_y_drawing_ids"]
+                    and side * (y.x - tackle.x) > 0):
+                inside = y
+            if side * (outside.x - inside.x) <= 0:
+                raise MarcusError(f"Base {name} outside and inside landmarks are not ordered")
+            players[name] = replace(slot, x=(outside.x + inside.x) / 2.0)
+
+        same_side_midpoint("H", "SAME_SIDE_X_OR_Z", allow_attached_y=True)
+        y_reference = rule["detached_y_outside_reference_by_drawing_id"].get(drawing_id)
+        if y_reference:
+            same_side_midpoint("Y", y_reference)
+        return [players[item.player] for item in coordinates]
+
     def _select_formation_drawing(
         self,
         record: dict[str, Any],
@@ -1572,7 +1620,7 @@ class MarcusSystem:
         """Select an existing asset without dropping a called variation or motion.
 
         An omitted location may use a unique approved native-location asset;
-        a different explicit location never substitutes a hash-specific asset.
+        a different explicit location requires an approved relational placement.
         """
         if not personnel:
             return None
@@ -1592,8 +1640,6 @@ class MarcusSystem:
         if not qualifiers and personnel in record.get("personnel", []):
             if record.get("drawing_id"):
                 return record["drawing_id"]
-        if field_location:
-            return None
         matches = []
         for variant_key, variant in variants.items():
             parts = variant_key.split("|")
@@ -1603,7 +1649,13 @@ class MarcusSystem:
                     and variant.get("status") in {"COACH_APPROVED", "DERIVED_FROM_APPROVED_MIRROR", "CANONICAL"}
                     and variant.get("drawing_id")):
                 matches.append(variant["drawing_id"])
-        return matches[0] if len(matches) == 1 else None
+        if len(matches) != 1:
+            return None
+        if field_location:
+            allowed = self._field_alignment_rule("ALIGN-H-BASE-MIDPOINT-001")["relocatable_native_asset_ids"]
+            if motion or matches[0] not in allowed:
+                return None
+        return matches[0]
 
     def _drawing_for_coordinates(
         self,
@@ -1800,10 +1852,7 @@ class MarcusSystem:
             # Coach-approved field anchors are independent of the ball.
             # The existing source geometry already places X and Z on the
             # printed number landmarks; preserve that exact coordinate.
-            layer_path = self.root / self.catalog["formation_layer_registry"]["file"]
-            layer = json.loads(layer_path.read_text(encoding="utf-8"))
-            rule, = [item for item in layer["field_alignment_rules"]
-                     if item["object_id"] == "ALIGN-XZ-NUMBERS-001"]
+            rule = self._field_alignment_rule("ALIGN-XZ-NUMBERS-001")
             if (rule["status"] != "COACH_APPROVED"
                     or not rule["ball_location_independent"]
                     or rule["horizontal_anchor"] != "STORED_FIELD_NUMBER_LANDMARK"):
@@ -1812,15 +1861,11 @@ class MarcusSystem:
                 item.player: item.x if item.player in rule["players"] else item.x + dx
                 for item in coordinates
             }
-            # Recompute only previously approved dependent relationships.
-            # The DBLS left record is an exact mirror, retaining player IDs.
-            if formation_id in rule["dependent_relationship_formation_ids"]:
-                relationship_path = self.root / rule["dependent_relationship_source"]
-                relationships = json.loads(relationship_path.read_text(encoding="utf-8"))["relationships"]
-                for relationship in relationships:
-                    if relationship["relationship"] == "HORIZONTAL_MIDPOINT":
-                        a, b = relationship["references"]
-                        field_x[relationship["target"]] = (field_x[a] + field_x[b]) / 2.0
+            # Resolve dependent slots before checking final field boundaries.
+            coordinates = [replace(item, x=field_x[item.player]) for item in coordinates]
+            if not motion:
+                coordinates = self._apply_base_slot_alignments(coordinates, drawing_id)
+            field_x = {item.player: item.x for item in coordinates}
 
             view_box = ET.parse(svg_path).getroot().get("viewBox", "").split()
             if len(view_box) == 4:
@@ -1850,16 +1895,6 @@ class MarcusSystem:
                 if any(not left <= field_x[item.player] <= right for item in coordinates):
                     raise MarcusError("Stored placement puts a player outside the sidelines; exact hash geometry required")
 
-            coordinates = [
-                PlayerCoordinate(
-                    player=item.player,
-                    x=field_x[item.player],
-                    y=item.y,
-                    radius=item.radius,
-                    los_status=item.los_status,
-                    geometry_id=item.geometry_id,
-                    drawing_id=item.drawing_id,
-                )
-                for item in coordinates
-            ]
+        elif not motion:
+            coordinates = self._apply_base_slot_alignments(coordinates, drawing_id)
         return coordinates
