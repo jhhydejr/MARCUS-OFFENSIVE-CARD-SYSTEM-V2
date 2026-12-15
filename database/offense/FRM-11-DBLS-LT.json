@@ -195,8 +195,6 @@
     "SQUEEZE": "TRUE",
     "HIDE": "TRUE",
     "HUG": "TRUE",
-    "ON": "TRUE",
-    "HO": "TRUE",
     "HOAX": "UNRESOLVED_NOT_LISTED",
     "HAY": "UNRESOLVED",
     "HAZE": "UNRESOLVED"
@@ -269,5 +267,9 @@
     "DBLS compatibility for H STACK, HOAX, HAY, and HAZE is not explicit in the latest approved matrix.",
     "Motion and shift tokens are known, but their geometry is not canonical for this formation."
   ],
-  "superseded_errors": []
+  "superseded_errors": [],
+  "modifier_compatibility": {
+    "ON": "TRUE",
+    "HO": "TRUE"
+  }
 }

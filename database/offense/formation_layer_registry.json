@@ -7,6 +7,7 @@
     "formation_family",
     "direction",
     "field_location",
+    "modifier",
     "variation",
     "motion",
     "defense",
@@ -16,7 +17,8 @@
     "Formation family geometry is stored once.",
     "Field location does not redefine formation geometry.",
     "Variations transform a resolved formation.",
-    "Concrete drawings reference reusable objects by ID."
+    "Concrete drawings reference reusable objects by ID.",
+    "Formation modifiers ON, HO and DON change LOS status only; variations are separate."
   ],
   "formation_families": [
     "FMF-DBLS-001",
@@ -100,5 +102,11 @@
         "DRW-11-TRIPS-LT-RH-001": "H"
       }
     }
-  ]
+  ],
+  "base_alignment_verification": {
+    "status": "COACH_APPROVED",
+    "date": "2026-12-15",
+    "scope": "40 formation cards: DBLS RT/LT, TRIPS RT/LT, RT/LT ON, TREY RT/LT ON; LH, LM, M, RM, RH.",
+    "source": "Marcus_H_Y_Alignment_Verification.pdf; coach visual approval."
+  }
 }

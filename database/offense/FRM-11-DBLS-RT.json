@@ -195,8 +195,6 @@
     "SQUEEZE": "TRUE",
     "HIDE": "TRUE",
     "HUG": "TRUE",
-    "ON": "TRUE",
-    "HO": "TRUE",
     "HOAX": "UNRESOLVED_NOT_LISTED",
     "HAY": "UNRESOLVED",
     "HAZE": "UNRESOLVED"
@@ -271,5 +269,9 @@
     "Z is OFF_LOS (incorrect)",
     "RB label used instead of canonical B (incorrect)",
     "H described as right slot (incorrect)"
-  ]
+  ],
+  "modifier_compatibility": {
+    "ON": "TRUE",
+    "HO": "TRUE"
+  }
 }
