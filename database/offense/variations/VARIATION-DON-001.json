@@ -1,6 +1,6 @@
 {
   "object_id": "VARIATION-DON-001",
-  "object_type": "formation_variation",
+  "object_type": "formation_modifier",
   "canonical_name": "DON",
   "status": "SOURCE_VERIFIED_NEEDS_COACH_APPROVAL",
   "effect": "Y and H align on the LOS.",
@@ -8,7 +8,7 @@
     "archive": "Marcus_SVG_All_Available_Data_Handoff_v1.zip",
     "member": "Marcus_SVG_All_Available_Data_Handoff_v1/04_DATABASES/Marcus_Formation_Database_v1_5.json",
     "source_field": "modifiers",
-    "canonical_project_term": "variation",
+    "canonical_project_term": "modifier",
     "source_description": "(12) and (22) personnel diagrams",
     "source_database_sha256": "a552ba55d13ffb80aab2f833ee05547da3948d3d5a8cdbbceef590afef9038ae"
   },
@@ -41,7 +41,7 @@
     },
     "engine": "src/marcus_cad/variations.py",
     "status": "EXECUTABLE_RELATIONAL_RULE",
-    "coordinate_policy": "NO_COORDINATES_INVENTED"
+    "coordinate_policy": "PRESERVE_HORIZONTAL_LOCATION; NO_COORDINATES_INVENTED"
   },
   "source_occurrences": [
     {
@@ -91,5 +91,10 @@
       "LT"
     ],
     "evidence_file": "sources/variations/DON_page_2.png"
+  },
+  "classification_approval": {
+    "status": "COACH_APPROVED",
+    "source": "Coach correction 2026-12-15",
+    "scope": "Formation modifier; changes on/off LOS status only, preserves horizontal formation location."
   }
 }

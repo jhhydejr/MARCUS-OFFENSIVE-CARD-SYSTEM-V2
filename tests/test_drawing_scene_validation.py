@@ -13,7 +13,7 @@ def _scene(system: MarcusSystem):
     coordinates = system.generate_coordinates(
         resolution.resolved_ids["formations"],
         personnel=resolution.personnel,
-        variation=resolution.variation,
+        modifier=resolution.modifier, variation=resolution.variation,
         motion=resolution.motion,
     )
     coordinate_validation = system.validate_coordinates(coordinates)

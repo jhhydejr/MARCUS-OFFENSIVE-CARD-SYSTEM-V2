@@ -5,20 +5,17 @@
   "status": "ACTIVE",
   "terminology": {
     "canonical_term": "variation",
-    "prohibited_project_term": "modifier",
-    "rule": "Use the playbook term VARIATION in all project-facing data."
+    "formation_modifier_term": "modifier",
+    "rule": "ON, HO and DON are formation modifiers; change on/off LOS status only; no horizontal placement changes."
   },
   "source": {
     "archive": "Marcus_SVG_All_Available_Data_Handoff_v1.zip",
     "member": "Marcus_SVG_All_Available_Data_Handoff_v1/04_DATABASES/Marcus_Formation_Database_v1_5.json",
     "source_field": "modifiers",
-    "normalization": "Source field normalized to the playbook term variation.",
+    "normalization": "Source field is classified by the coach-approved distinction between modifiers and variations.",
     "source_database_sha256": "a552ba55d13ffb80aab2f833ee05547da3948d3d5a8cdbbceef590afef9038ae"
   },
   "variation_order": [
-    "ON",
-    "HO",
-    "DON",
     "OPEN",
     "WIDE",
     "HUG",
@@ -31,24 +28,6 @@
     "HIDE"
   ],
   "variations": {
-    "ON": {
-      "object_id": "VARIATION-ON-001",
-      "file": "database/offense/variations/VARIATION-ON-001.json",
-      "status": "COACH_APPROVED",
-      "source_occurrence_count": 14
-    },
-    "HO": {
-      "object_id": "VARIATION-HO-001",
-      "file": "database/offense/variations/VARIATION-HO-001.json",
-      "status": "COACH_APPROVED",
-      "source_occurrence_count": 10
-    },
-    "DON": {
-      "object_id": "VARIATION-DON-001",
-      "file": "database/offense/variations/VARIATION-DON-001.json",
-      "status": "SOURCE_VERIFIED_NEEDS_COACH_APPROVAL",
-      "source_occurrence_count": 2
-    },
     "OPEN": {
       "object_id": "VARIATION-OPEN-001",
       "file": "database/offense/variations/VARIATION-OPEN-001.json",
@@ -110,5 +89,30 @@
       "source_occurrence_count": 7
     }
   },
-  "source_occurrence_registry_id": "REGISTRY-VARIATION-SOURCE-OCCURRENCES-001"
+  "source_occurrence_registry_id": "REGISTRY-VARIATION-SOURCE-OCCURRENCES-001",
+  "modifier_order": [
+    "ON",
+    "HO",
+    "DON"
+  ],
+  "modifiers": {
+    "ON": {
+      "object_id": "VARIATION-ON-001",
+      "file": "database/offense/variations/VARIATION-ON-001.json",
+      "status": "COACH_APPROVED",
+      "source_occurrence_count": 14
+    },
+    "HO": {
+      "object_id": "VARIATION-HO-001",
+      "file": "database/offense/variations/VARIATION-HO-001.json",
+      "status": "COACH_APPROVED",
+      "source_occurrence_count": 10
+    },
+    "DON": {
+      "object_id": "VARIATION-DON-001",
+      "file": "database/offense/variations/VARIATION-DON-001.json",
+      "status": "SOURCE_VERIFIED_NEEDS_COACH_APPROVAL",
+      "source_occurrence_count": 2
+    }
+  }
 }

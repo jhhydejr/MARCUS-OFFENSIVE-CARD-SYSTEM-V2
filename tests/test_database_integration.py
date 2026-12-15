@@ -31,7 +31,7 @@ def test_target_call_records_database_sources():
         "formations": "database/offense/FRM-11-RT-ON.json",
         "motions": "database/offense/MOT-H-ORBIT.json",
         "personnel": "database/master/catalog.json",
-        "variations": "database/offense/variations/VARIATION-ON-001.json",
+        "modifiers": "database/offense/variations/VARIATION-ON-001.json",
     }
 
 

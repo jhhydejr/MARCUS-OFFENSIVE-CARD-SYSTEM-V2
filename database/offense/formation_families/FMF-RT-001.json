@@ -6,7 +6,7 @@
   "directional": true,
   "rules": [
     "Standalone RT/LT family.",
-    "Personnel, field location, and variation are separate layers."
+    "Personnel, field location, modifier and variation are separate layers."
   ],
   "member_object_ids": [
     "FRM-11-RT-ON",
@@ -55,7 +55,8 @@
       "status": "DERIVED_FROM_SOURCE_BY_APPROVED_MIRROR"
     }
   ],
-  "supported_variations": [
+  "supported_variations": [],
+  "supported_modifiers": [
     "ON"
   ]
 }

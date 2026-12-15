@@ -25,50 +25,6 @@
     }
   },
   "variations": {
-    "ON": {
-      "occurrence_count": 14,
-      "observed_personnel": [
-        "11",
-        "12",
-        "21",
-        "22"
-      ],
-      "observed_formation_families": [
-        "BUNCH",
-        "CLUSTER",
-        "DBLS",
-        "TREY",
-        "TWINS"
-      ],
-      "representative_evidence": "sources/variations/ON_page_3.png"
-    },
-    "HO": {
-      "occurrence_count": 10,
-      "observed_personnel": [
-        "11",
-        "12",
-        "20"
-      ],
-      "observed_formation_families": [
-        "BUNCH",
-        "CLUSTER",
-        "DBLS",
-        "TREY",
-        "TRIO",
-        "TRIPS",
-        "TWINS"
-      ],
-      "representative_evidence": "sources/variations/HO_page_3.png"
-    },
-    "DON": {
-      "occurrence_count": 2,
-      "observed_personnel": [
-        "12",
-        "22"
-      ],
-      "observed_formation_families": [],
-      "representative_evidence": "sources/variations/DON_page_2.png"
-    },
     "OPEN": {
       "occurrence_count": 10,
       "observed_personnel": [
@@ -218,5 +174,51 @@
       "representative_evidence": "sources/variations/HIDE_page_3.png"
     }
   },
-  "rule": "Compatibility is source-observed only. Exact geometry remains unapproved unless separately marked executable."
+  "rule": "Compatibility is source-observed only. Exact geometry remains unapproved unless separately marked executable.",
+  "modifiers": {
+    "ON": {
+      "occurrence_count": 14,
+      "observed_personnel": [
+        "11",
+        "12",
+        "21",
+        "22"
+      ],
+      "observed_formation_families": [
+        "BUNCH",
+        "CLUSTER",
+        "DBLS",
+        "TREY",
+        "TWINS"
+      ],
+      "representative_evidence": "sources/variations/ON_page_3.png"
+    },
+    "HO": {
+      "occurrence_count": 10,
+      "observed_personnel": [
+        "11",
+        "12",
+        "20"
+      ],
+      "observed_formation_families": [
+        "BUNCH",
+        "CLUSTER",
+        "DBLS",
+        "TREY",
+        "TRIO",
+        "TRIPS",
+        "TWINS"
+      ],
+      "representative_evidence": "sources/variations/HO_page_3.png"
+    },
+    "DON": {
+      "occurrence_count": 2,
+      "observed_personnel": [
+        "12",
+        "22"
+      ],
+      "observed_formation_families": [],
+      "representative_evidence": "sources/variations/DON_page_2.png"
+    }
+  }
 }

@@ -95,7 +95,7 @@ def test_formation_location_matrix(formation, location, tmp_path):
     assert title.text == call
     coordinates = system.generate_coordinates(
         result.resolved_ids["formations"], personnel=result.personnel,
-        field_location=location, variation=result.variation, drawing_id=result.drawing_id,
+        field_location=location, modifier=result.modifier, variation=result.variation, drawing_id=result.drawing_id,
     )
     geometry = system._load_geometry_index()[result.drawing_id]
     source = json.loads((ROOT / geometry["file"]).read_text())

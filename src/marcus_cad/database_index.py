@@ -133,7 +133,8 @@ class DatabaseObjectIndex:
                     id_field=field,
                     canonical_name=record.get("canonical_name") if isinstance(record.get("canonical_name"), str) else None,
                     status=record.get("status") if isinstance(record.get("status"), str) else None,
-                    category=self._category(path),
+                    category=("modifiers" if record.get("object_type") == "formation_modifier"
+                              else self._category(path)),
                 )
                 self._by_id.setdefault(source.object_id, []).append(source)
 

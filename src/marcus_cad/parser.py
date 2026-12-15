@@ -14,6 +14,7 @@ class ParsedCall:
     personnel: str | None
     backfield: str | None
     formation: str | None
+    modifier: str | None
     variation: str | None
     motion: str | None
     shift: str | None
@@ -40,7 +41,7 @@ class CatalogDrivenParser:
 
     Canonical call order approved by the Chief Engineer:
 
-    Offense: personnel, backfield, formation, variation, motion, shift, protection, play, tag.
+    Offense: personnel, backfield, formation [modifier], variation, motion, shift, protection, play, tag.
     Required slots depend on card type; the parser preserves the canonical full order.
 
     Defense: structure, front, game, pressure, blitz, coverage.
@@ -64,6 +65,7 @@ class CatalogDrivenParser:
         ("personnel", "personnel"),
         ("backfield", "backfields"),
         ("formation", "formations"),
+        ("modifier", "modifiers"),
         ("variation", "variations"),
         ("motion", "motions"),
         ("shift", "shifts"),
@@ -218,6 +220,7 @@ class CatalogDrivenParser:
             personnel=offense_slots["personnel"],
             backfield=offense_slots["backfield"],
             formation=offense_slots["formation"],
+            modifier=offense_slots["modifier"],
             variation=offense_slots["variation"],
             motion=offense_slots["motion"],
             shift=offense_slots["shift"],

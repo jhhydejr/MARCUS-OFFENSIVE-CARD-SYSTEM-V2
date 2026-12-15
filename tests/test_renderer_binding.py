@@ -13,7 +13,7 @@ def test_renderer_attaches_canonical_assignment_metadata(monkeypatch, tmp_path):
     coordinates = system.generate_coordinates(
         resolution.resolved_ids["formations"],
         personnel=resolution.personnel,
-        variation=resolution.variation,
+        modifier=resolution.modifier, variation=resolution.variation,
         motion=resolution.motion,
     )
     assignments = {item.player: f"ASN-{item.player}" for item in coordinates}

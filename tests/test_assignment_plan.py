@@ -14,7 +14,7 @@ def test_assignment_plan_has_one_entry_per_coordinate():
     coords = system.generate_coordinates(
         resolution.resolved_ids["formations"],
         personnel=resolution.personnel,
-        variation=resolution.variation,
+        modifier=resolution.modifier, variation=resolution.variation,
         motion=resolution.motion,
     )
     plan = system.build_assignment_plan(coords, {})

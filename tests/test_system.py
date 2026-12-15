@@ -16,7 +16,7 @@ def test_target_call_resolves_known_tokens_and_reports_blockers():
     assert result.field_location == "LH"
     assert result.personnel == "11"
     assert result.formation == "RT"
-    assert result.variation == "ON"
+    assert result.modifier == "ON" and result.variation is None
     assert result.motion == "H ORBIT"
     assert result.defensive_personnel == "4-2"
     assert result.defensive_structure == "STUD"
@@ -207,7 +207,7 @@ def test_formation_layer_registry_is_active():
     registry = json.loads((ROOT / "database" / "offense" / "formation_layer_registry.json").read_text())
     assert registry["status"] == "ACTIVE"
     assert registry["resolution_order"][:5] == [
-        "personnel", "formation_family", "direction", "field_location", "variation"
+        "personnel", "formation_family", "direction", "field_location", "modifier"
     ]
 
 
@@ -238,7 +238,7 @@ def test_variation_registry_uses_supplied_playbook_list():
     registry = json.loads((ROOT / "database" / "offense" / "variation_registry.json").read_text())
     assert registry["terminology"]["canonical_term"] == "variation"
     assert registry["variation_order"] == [
-        "ON", "HO", "DON", "OPEN", "WIDE", "HUG", "HAY",
+        "OPEN", "WIDE", "HUG", "HAY",
         "HAZE", "HOAX", "SNUG", "FLEX", "SQUEEZE", "HIDE"
     ]
 
@@ -257,33 +257,33 @@ def test_formation_layers_and_variants_use_variation_term():
     import json
     layer = json.loads((ROOT / "database" / "offense" / "formation_layer_registry.json").read_text())
     assert "variation" in layer["resolution_order"]
-    assert "modifier" not in layer["resolution_order"]
+    assert layer["resolution_order"].index("modifier") < layer["resolution_order"].index("variation")
     for path in (ROOT / "database" / "offense" / "formation_variants").glob("VAR-*.json"):
         record = json.loads(path.read_text())
         assert "variation_ids" in record
-        assert "modifier_ids" not in record
+        assert not set(record.get("modifier_ids", [])) & set(record["variation_ids"])
 
 
 def test_parser_uses_variation_terminology():
     system = MarcusSystem(ROOT)
     result = system.parse("(11) RT ON")
-    assert result.variation == "ON"
-    assert result.resolved_ids["variations"] == "VARIATION-ON-001"
+    assert result.modifier == "ON" and result.variation is None
+    assert result.resolved_ids["modifiers"] == "VARIATION-ON-001"
 
 
 def test_exact_relational_variations_execute_without_invented_coordinates():
-    from marcus_cad.variations import apply_variation
+    from marcus_cad.variations import apply_variation, apply_modifier
     players = [
         {"label": "X", "svg_x": 100, "svg_y": 500, "los_status": "ON"},
         {"label": "H", "svg_x": 300, "svg_y": 520, "los_status": "OFF"},
         {"label": "Y", "svg_x": 1100, "svg_y": 520, "los_status": "OFF"},
         {"label": "Z", "svg_x": 1500, "svg_y": 500, "los_status": "ON"},
     ]
-    on = apply_variation(players, "ON")
+    on = apply_modifier(players, "ON")
     assert next(p for p in on if p["label"] == "Y")["los_status"] == "ON"
-    ho = apply_variation(players, "HO")
+    ho = apply_modifier(players, "HO")
     assert next(p for p in ho if p["label"] == "H")["los_status"] == "ON"
-    don = apply_variation(players, "DON")
+    don = apply_modifier(players, "DON")
     assert next(p for p in don if p["label"] == "H")["los_status"] == "ON"
     assert next(p for p in don if p["label"] == "Y")["los_status"] == "ON"
     hay = apply_variation(players, "HAY")
@@ -312,15 +312,16 @@ def test_variation_source_occurrence_registry_is_active():
     import json
     registry = json.loads((ROOT / "database" / "offense" / "variation_source_occurrence_registry.json").read_text())
     assert registry["status"] == "ACTIVE"
+    assert set(registry["modifiers"]) == {"ON", "HO", "DON"}
     assert set(registry["variations"]) == {
-        "ON","HO","DON","OPEN","WIDE","HUG","HAY","HAZE","HOAX","SNUG","FLEX","SQUEEZE","HIDE"
+        "OPEN","WIDE","HUG","HAY","HAZE","HOAX","SNUG","FLEX","SQUEEZE","HIDE"
     }
 
 
 def test_representative_variation_evidence_files_exist():
     import json
     registry = json.loads((ROOT / "database" / "offense" / "variation_source_occurrence_registry.json").read_text())
-    for name, item in registry["variations"].items():
+    for name, item in (registry["variations"] | registry["modifiers"]).items():
         evidence = item["representative_evidence"]
         if evidence:
             assert (ROOT / evidence).exists()
@@ -359,7 +360,7 @@ def test_v160_catalog_driven_alias_normalization():
     assert result.normalized_call == "LH (11) DBLS RT ON H ORBIT VS 4-2 STUD COV 4 READ"
     assert result.field_location == "LH"
     assert result.personnel == "11"
-    assert result.variation == "ON"
+    assert result.modifier == "ON" and result.variation is None
     assert result.motion == "H ORBIT"
 
 
@@ -374,3 +375,27 @@ def test_v160_longest_formation_match_wins():
     result = MarcusSystem(ROOT).parse("(11) DBLS RT")
     assert result.formation == "DBLS RT"
     assert result.unknown_offense_tokens == []
+
+def test_modifier_category_is_distinct_and_los_only():
+    import json
+    from marcus_cad.variations import apply_modifier
+    system = MarcusSystem(ROOT)
+    registry = json.loads((ROOT / "database/offense/variation_registry.json").read_text())
+    assert set(registry["modifiers"]) == {"ON", "HO", "DON"}
+    assert not set(registry["modifiers"]) & set(registry["variations"])
+    for name, entry in registry["modifiers"].items():
+        record = json.loads((ROOT / entry["file"]).read_text())
+        assert record["object_type"] == "formation_modifier"
+        assert system.database_index.resolve(entry["object_id"]).category == "modifiers"
+        parsed = system.parser.parse(f"(11) DBLS RT {name} FLEX")
+        assert parsed.modifier == name and parsed.variation == "FLEX"
+        assert not parsed.unknown_offense_tokens
+        players = [{"label": "H", "svg_x": 300, "svg_y": 520, "los_status": "OFF"},
+                   {"label": "Y", "svg_x": 800, "svg_y": 520, "los_status": "OFF"}]
+        changed = apply_modifier(players, name)
+        assert [(p["svg_x"], p["svg_y"]) for p in players] == [(p["svg_x"], p["svg_y"]) for p in changed]
+        affected = {"ON": {"Y"}, "HO": {"H"}, "DON": {"H", "Y"}}[name]
+        assert {p["label"] for p in changed if p["los_status"] == "ON"} == affected
+    # Unapproved combinations still block, rather than silently dropping a token.
+    assert not system.parse("(11) RT ON FLEX", card_type="FORMATION_CARD").renderable
+    assert not system.parse("(11) RT DON", card_type="FORMATION_CARD").renderable

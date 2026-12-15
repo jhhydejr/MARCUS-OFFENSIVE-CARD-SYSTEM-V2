@@ -24,7 +24,7 @@ def test_binding_requires_complete_valid_assignment_map():
     coordinates = system.generate_coordinates(
         resolution.resolved_ids["formations"],
         personnel=resolution.personnel,
-        variation=resolution.variation,
+        modifier=resolution.modifier, variation=resolution.variation,
         motion=resolution.motion,
     )
     assert system.bind_assignments(coordinates, {}) == []

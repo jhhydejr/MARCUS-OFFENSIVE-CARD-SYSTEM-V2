@@ -16,7 +16,7 @@ Executable, deterministic football play-card compilation from approved database 
 ## v2.4.1 — Canonical Call-Order Enforcement
 
 - Enforces the Chief Engineer-approved offensive slot order:
-  personnel, formation, variation, motion, shift, protection, play, tag.
+  personnel, backfield, formation (optional modifier), variation, motion, shift, protection, play, tag.
 - Enforces the approved defensive slot order:
   structure, front, game, pressure, blitz, coverage.
 - Optional slots may be omitted, but present slots cannot move ahead of earlier slots.
@@ -172,7 +172,7 @@ Release certification now inventories every catalog drawing, verifies every appr
 
 ## v2.4.0 — Coach-approved call grammar
 
-Canonical offensive order: personnel, formation, variation, motion, shift, protection, play, tag. Personnel, formation, and play are required.
+Canonical offensive order: personnel, backfield, formation (optional modifier), variation, motion, shift, protection, play, tag. Personnel, formation, and play are required.
 
 Canonical defensive order: structure, front, game, pressure, blitz, coverage. Structure and coverage are required when a defensive call is supplied after `VS`.
 ## v2.4.2 — Numbered Call Slot Report
@@ -234,3 +234,5 @@ Render settings:
 - Includes multiline batch generation through the simplified web interface.
 - Includes approved Formation Cards, five field locations, and GUN default backfield.
 - Verified with 131 passing tests and 12 approved Formation Card smoke tests.
+
+Formation modifiers ON, HO and DON change on/off LOS status, not horizontal player locations. They are part of the formation slot, not variations. The existing stored drawing keys and stable object IDs are retained; unsupported combinations remain blocked.

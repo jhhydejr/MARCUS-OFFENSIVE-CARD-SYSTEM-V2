@@ -15,7 +15,7 @@ def test_target_call_reports_missing_approved_assignments():
     coordinates = system.generate_coordinates(
         resolution.resolved_ids["formations"],
         personnel=resolution.personnel,
-        variation=resolution.variation,
+        modifier=resolution.modifier, variation=resolution.variation,
         motion=resolution.motion,
     )
     assignments = system.resolve_assignments(resolution)

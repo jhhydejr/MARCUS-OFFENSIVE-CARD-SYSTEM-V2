@@ -27,7 +27,7 @@ def test_draw_uses_canonical_coordinates_for_svg(tmp_path):
         for c in system.generate_coordinates(
             result.resolved_ids["formations"],
             personnel=result.personnel,
-            variation=result.variation,
+            modifier=result.modifier, variation=result.variation,
             motion=result.motion,
         )
     }
