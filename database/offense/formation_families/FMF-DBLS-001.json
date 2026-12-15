@@ -15,7 +15,13 @@
   "supported_personnel": [
     "11"
   ],
-  "supported_field_locations": [],
+  "supported_field_locations": [
+    "LH",
+    "LM",
+    "M",
+    "RM",
+    "RH"
+  ],
   "source_traceability": [
     {
       "member_object_id": "FRM-11-DBLS-RT",
@@ -30,5 +36,6 @@
       "status": "CANONICAL"
     }
   ],
-  "supported_variations": []
+  "supported_variations": [],
+  "field_location_rule_id": "ALIGN-H-BASE-MIDPOINT-001"
 }
