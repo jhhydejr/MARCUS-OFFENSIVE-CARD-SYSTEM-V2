@@ -556,6 +556,11 @@ class MarcusSystem:
             source = self.database_index.resolve(canonical.object_id, self.database_index._preferred_file(record))
             sources[category] = source.file if source else "database/master/catalog.json"
             status = canonical.status
+            if (category == "modifiers" and key == "DON" and personnel == "11"
+                    and formation in {"DBLS RT", "DBLS LT"} and not variation and not motion):
+                rule = self._field_alignment_rule("ALIGN-DBLS-MODIFIER-001")
+                if key in rule["modifier_status"]:
+                    return
             if status not in {
                 "CANONICAL",
                 "RECOVERED",
@@ -688,7 +693,7 @@ class MarcusSystem:
 
         # An advertised field placement must be geometrically possible before
         # the card is marked renderable. Static composites remain unchanged.
-        if (drawing_id and field_location and not blockers
+        if (drawing_id and (field_location or modifier) and not blockers
                 and grammar_validation.card_type == "FORMATION_CARD"):
             try:
                 self.generate_coordinates(
@@ -1645,6 +1650,11 @@ class MarcusSystem:
         # move players but not the motion path. Only exact composites qualify.
         if generic.get("drawing_id") and not (field_location and motion):
             return generic["drawing_id"]
+        if modifier and not variation and not motion:
+            rule = self._field_alignment_rule("ALIGN-DBLS-MODIFIER-001")
+            if (personnel == rule["personnel"] and modifier in rule["modifier_status"]
+                    and record.get("drawing_id") in rule["base_drawing_ids"]):
+                return record["drawing_id"]
         if not qualifiers and personnel in record.get("personnel", []):
             if record.get("drawing_id"):
                 return record["drawing_id"]
@@ -1907,4 +1917,24 @@ class MarcusSystem:
 
         elif not motion:
             coordinates = self._apply_base_slot_alignments(coordinates, drawing_id)
+        if modifier and not variation and not motion:
+            rule = self._field_alignment_rule("ALIGN-DBLS-MODIFIER-001")
+            if drawing_id in rule["base_drawing_ids"]:
+                changes = rule["modifier_status"].get(modifier)
+                if not changes:
+                    raise MarcusError("Unsupported DBLS modifier")
+                players = {p.player: p for p in coordinates}
+                centers = {
+                    "ON": players["X"].y,
+                    "OFF": players["H"].y,
+                }
+                if players["Z"].y != centers["ON"] or players["Y"].y != centers["OFF"]:
+                    raise MarcusError("DBLS source LOS depths are inconsistent")
+                if centers["ON"] >= centers["OFF"]:
+                    raise MarcusError("DBLS source LOS depths are not ordered")
+                status = {"X": "ON", "Z": "ON", "H": "OFF", "Y": "OFF"} | changes
+                if sum(v == "ON" for v in status.values()) != 2:
+                    raise MarcusError("DBLS modifier must preserve two receiver ends on LOS")
+                coordinates = [replace(p, y=centers[status[p.player]], los_status=status[p.player])
+                               if p.player in status else p for p in coordinates]
         return coordinates
