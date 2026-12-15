@@ -35,7 +35,7 @@ def test_omitted_location_reuses_unique_approved_native_asset(bare, located, tmp
 
 @pytest.mark.parametrize("call", [
     "(11) RT", "(11) LT", "(11) TREY RT", "(11) DBLS LT ON",
-    "(11) DBLS RT HO", "(11) RT H ORBIT", "RH (11) TRIPS RT",
+    "(11) DBLS RT HO", "(11) RT H ORBIT", "RH (11) TRIPS RT HO",
     "LH (11) RT ON H ORBIT", "(21) RT", "M (12) LT",
 ])
 def test_unstored_or_unapproved_geometry_cannot_fall_back(call):
@@ -69,10 +69,10 @@ LOCATION_MATRIX = {
     "DBLS LT": {"LH", "LM", "M", "RM", "RH"},
     "RT ON": {"LH", "LM", "M", "RM", "RH"},
     "LT ON": {"LH", "LM", "M", "RM", "RH"},
-    "TRIPS RT": {"LH"},
-    "TRIPS LT": {"RH"},
-    "TREY LT ON": {"LH"},
-    "TREY RT ON": {"RH"},
+    "TRIPS RT": {"LH", "LM", "M", "RM", "RH"},
+    "TRIPS LT": {"LH", "LM", "M", "RM", "RH"},
+    "TREY LT ON": {"LH", "LM", "M", "RM", "RH"},
+    "TREY RT ON": {"LH", "LM", "M", "RM", "RH"},
 }
 
 @pytest.mark.parametrize("formation", LOCATION_MATRIX)
@@ -122,3 +122,32 @@ def test_formation_location_matrix(formation, location, tmp_path):
         for slot, a, b in (("H", "X", "LT"), ("Y", "RT", "Z")):
             assert by_player[slot].x == pytest.approx(
                 (by_player[a].x + by_player[b].x) / 2, abs=0.001)
+
+    # Independently check H's actual rendered position against the physical
+    # same-side receiver and inside landmark, not the engine rule object.
+    h, c = by_player["H"], by_player["C"]
+    sign = 1 if h.x > c.x else -1
+    outside, = [by_player[n] for n in ("X", "Z") if sign*(by_player[n].x-c.x)>0]
+    tackle, = [by_player[n] for n in ("LT", "RT") if sign*(by_player[n].x-c.x)>0]
+    inside = by_player["Y"] if formation.startswith("TREY") else tackle
+    assert h.x == pytest.approx((outside.x + inside.x)/2, abs=0.001)
+    assert h.y > c.y
+    assert h.y == next(p["svg_y"] for p in source["players"] if p["label"] == "H")
+    rendered_h, = [x for x in root.iter() if x.tag.endswith("}text") and x.get("data-player") == "H"]
+    assert float(rendered_h.get("x")) == pytest.approx(h.x, abs=0.001)
+
+
+    # Detached Y shares the base H midpoint rule in DBLS; in TRIPS,
+    # its outside reference is the newly aligned H, not the wideout.
+    if formation.startswith(("DBLS", "TRIPS")):
+        y = by_player["Y"]
+        sign = 1 if y.x > c.x else -1
+        tackle, = [by_player[n] for n in ("LT", "RT") if sign*(by_player[n].x-c.x)>0]
+        outside = h if formation.startswith("TRIPS") else next(
+            by_player[n] for n in ("X", "Z") if sign*(by_player[n].x-c.x)>0)
+        assert y.x == pytest.approx((tackle.x + outside.x)/2, abs=0.001)
+        assert y.y > c.y
+        assert y.y == next(p["svg_y"] for p in source["players"] if p["label"] == "Y")
+        rendered_y, = [x for x in root.iter() if x.tag.endswith("}text")
+                       and x.get("data-player") == "Y"]
+        assert float(rendered_y.get("x")) == pytest.approx(y.x, abs=0.001)
