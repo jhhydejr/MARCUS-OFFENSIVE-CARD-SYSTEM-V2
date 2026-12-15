@@ -10,10 +10,11 @@
   "coordinate_set_id": "COORD-11-TREY-LT-ON-LH-001",
   "renderer_profile_id": "HANDOFF_V1_1700x950",
   "status": "COACH_APPROVED",
-  "variation_ids": [
-    "VARIATION-ON-001"
-  ],
-  "terminology_version": "PLAYBOOK_VARIATION_V1",
+  "variation_ids": [],
+  "terminology_version": "PLAYBOOK_MODIFIER_VARIATION_V2",
   "formation_geometry_id": "GEOM-DRW-LH-11-TREY-LT-ON-001",
-  "formation_geometry_file": "database/offense/formation_geometry/GEOM-DRW-LH-11-TREY-LT-ON-001.json"
+  "formation_geometry_file": "database/offense/formation_geometry/GEOM-DRW-LH-11-TREY-LT-ON-001.json",
+  "modifier_ids": [
+    "VARIATION-ON-001"
+  ]
 }
