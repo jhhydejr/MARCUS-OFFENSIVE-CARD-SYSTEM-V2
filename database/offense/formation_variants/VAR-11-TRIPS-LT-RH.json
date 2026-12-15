@@ -9,7 +9,7 @@
   "drawing_id": "DRW-11-TRIPS-LT-RH-001",
   "coordinate_set_id": "COORD-11-TRIPS-LT-RH-001",
   "renderer_profile_id": "HANDOFF_V1_1700x950",
-  "status": "DERIVED_FROM_SOURCE_BY_APPROVED_MIRROR",
+  "status": "DERIVED_FROM_APPROVED_MIRROR",
   "variation_ids": [],
   "terminology_version": "PLAYBOOK_VARIATION_V1",
   "formation_geometry_id": "GEOM-DRW-11-TRIPS-LT-RH-001",

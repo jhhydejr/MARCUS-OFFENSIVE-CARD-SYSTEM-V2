@@ -24,13 +24,13 @@
       "member_object_id": "FRM-11-TRIPS-RT-LH",
       "drawing_id": "DRW-11-TRIPS-RT-LH-001",
       "coordinate_set_id": "COORD-11-TRIPS-RT-LH-001",
-      "status": "SOURCE_IMPORTED_NEEDS_COACH_APPROVAL"
+      "status": "COACH_APPROVED"
     },
     {
       "member_object_id": "FRM-11-TRIPS-LT-RH",
       "drawing_id": "DRW-11-TRIPS-LT-RH-001",
       "coordinate_set_id": "COORD-11-TRIPS-LT-RH-001",
-      "status": "DERIVED_FROM_SOURCE_BY_APPROVED_MIRROR"
+      "status": "DERIVED_FROM_APPROVED_MIRROR"
     }
   ],
   "supported_variations": []

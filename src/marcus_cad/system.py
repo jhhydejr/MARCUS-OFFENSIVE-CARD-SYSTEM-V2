@@ -1,8 +1,3 @@
-Library
-/
-system.py
-
-
 from __future__ import annotations
 
 import hashlib
@@ -634,30 +629,21 @@ class MarcusSystem:
             drawing_id = exact_call.get("drawing_id")
         elif formation in self.catalog["objects"]["formations"]:
             formation_record = self.catalog["objects"]["formations"][formation]
-            drawing_id = formation_record.get("drawing_id")
             variants = formation_record.get("resolved_variants", {})
-            # Resolve the most specific approved stored formation bundle first.
-            # Field location remains a separate call object; it is used only to
-            # select a stored variant and never changes coordinates by guessing.
-            parts = [personnel, field_location, variation, motion]
-            candidate_keys: list[str] = []
-            if all(parts):
-                candidate_keys.append("|".join(parts))
-            if personnel and field_location and variation:
-                candidate_keys.append(f"{personnel}|{field_location}|{variation}")
-            if personnel and variation and motion:
-                candidate_keys.append(f"{personnel}|{variation}|{motion}")
-            if personnel and field_location:
-                candidate_keys.append(f"{personnel}|{field_location}")
-            if personnel and variation:
-                candidate_keys.append(f"{personnel}|{variation}")
-            if personnel:
-                candidate_keys.append(personnel)
-            for key in candidate_keys:
-                item = variants.get(key)
-                if isinstance(item, dict) and item.get("drawing_id"):
-                    drawing_id = item["drawing_id"]
-                    break
+            drawing_id = self._select_formation_drawing(
+                formation_record, personnel=personnel, field_location=field_location,
+                variation=variation, motion=motion,
+            )
+
+            # A stored formation-only asset cannot silently stand in for a
+            # requested play, shift, protection, tag or defensive composite.
+            if drawing_id and any((shift, protection, play, tag, structure, front,
+                                   game, pressure, blitz, coverage)):
+                blockers.append({"object": "drawing", "reason": "COMPOSITE_GEOMETRY_NOT_STORED"})
+            if drawing_id:
+                status = self.catalog["drawings"][drawing_id].get("status", "")
+                if status == "SOURCE_IMPORTED_NEEDS_COACH_APPROVAL" or status == "DERIVED_FROM_SOURCE_BY_APPROVED_MIRROR":
+                    blockers.append({"object": f"drawing:{drawing_id}", "reason": "SOURCE_GEOMETRY_NOT_COACH_APPROVED"})
 
             # A recognized formation may still need an approved qualifier such
             # as field location or variation before it maps to stored geometry.
@@ -1352,6 +1338,7 @@ class MarcusSystem:
                 field_location=result.field_location,
                 variation=result.variation,
                 motion=result.motion,
+                drawing_id=result.drawing_id if result.drawing_id in self._load_geometry_index() else None,
             )
             coordinate_validation = self.validate_coordinates(coordinates, personnel=result.personnel)
             if not coordinate_validation.valid:
@@ -1559,6 +1546,51 @@ class MarcusSystem:
             index[drawing_id] = item
         return index
 
+    def _select_formation_drawing(
+        self,
+        record: dict[str, Any],
+        *,
+        personnel: str | None,
+        field_location: str | None,
+        variation: str | None,
+        motion: str | None,
+    ) -> str | None:
+        """Select an existing asset without dropping a called variation or motion.
+
+        An omitted location may use a unique approved native-location asset;
+        a different explicit location never substitutes a hash-specific asset.
+        """
+        if not personnel:
+            return None
+        variants = record.get("resolved_variants", {})
+        qualifiers = [value for value in (variation, motion) if value]
+        if field_location:
+            key = "|".join([personnel, field_location, *qualifiers])
+            exact = variants.get(key, {})
+            if exact.get("drawing_id"):
+                return exact["drawing_id"]
+        key = "|".join([personnel, *qualifiers])
+        generic = variants.get(key, {})
+        # Motion paths are static in their SVG; a location transform would
+        # move players but not the motion path. Only exact composites qualify.
+        if generic.get("drawing_id") and not (field_location and motion):
+            return generic["drawing_id"]
+        if not qualifiers and personnel in record.get("personnel", []):
+            if record.get("drawing_id"):
+                return record["drawing_id"]
+        if field_location:
+            return None
+        matches = []
+        for variant_key, variant in variants.items():
+            parts = variant_key.split("|")
+            if (len(parts) >= 2 and parts[0] == personnel
+                    and parts[1] in self.catalog["objects"]["field_locations"]
+                    and parts[2:] == qualifiers
+                    and variant.get("status") in {"COACH_APPROVED", "DERIVED_FROM_APPROVED_MIRROR", "CANONICAL"}
+                    and variant.get("drawing_id")):
+                matches.append(variant["drawing_id"])
+        return matches[0] if len(matches) == 1 else None
+
     def _drawing_for_coordinates(
         self,
         formation_id: str,
@@ -1575,6 +1607,13 @@ class MarcusSystem:
         variants = formation.record.get("resolved_variants", {})
         if not isinstance(variants, dict):
             raise MarcusError(f"Formation {formation_id} has invalid resolved_variants")
+
+        selected = self._select_formation_drawing(
+            formation.record, personnel=personnel, field_location=field_location,
+            variation=variation, motion=motion,
+        )
+        if selected:
+            return selected
 
         if variation or motion:
             candidate_keys: list[str] = []
@@ -1672,13 +1711,14 @@ class MarcusSystem:
         field_location: str | None = None,
         variation: str | None = None,
         motion: str | None = None,
+        drawing_id: str | None = None,
     ) -> list[PlayerCoordinate]:
         """Load approved player coordinates from canonical formation geometry.
 
         No coordinates are synthesized. The formation ID is resolved through the
         canonical catalog, then linked to a stored drawing and geometry object.
         """
-        drawing_id = self._drawing_for_coordinates(
+        drawing_id = drawing_id or self._drawing_for_coordinates(
             formation_id, personnel=personnel, field_location=field_location,
             variation=variation, motion=motion
         )
@@ -1729,7 +1769,8 @@ class MarcusSystem:
                 )
             )
 
-        if field_location:
+        native_location = str(geometry.get("call", "")).split(" ", 1)[0]
+        if field_location and field_location != native_location:
             svg_reference = geometry.get("source_svg") or geometry_item.get("source_svg")
             svg_path = self.root / str(svg_reference or "")
             if not svg_path.is_file():
@@ -1741,6 +1782,13 @@ class MarcusSystem:
             if center_player is None:
                 raise MarcusError(f"Geometry {geometry_id} has no Center for field-location placement")
             dx = anchors[field_location] - center_player.x
+            view_box = ET.parse(svg_path).getroot().get("viewBox", "").split()
+            if len(view_box) == 4:
+                left, _, width, _ = map(float, view_box)
+                if any(item.x + dx - (item.radius or 0) < left
+                       or item.x + dx + (item.radius or 0) > left + width
+                       for item in coordinates):
+                    raise MarcusError("Stored placement would clip a player; exact hash geometry required")
             coordinates = [
                 PlayerCoordinate(
                     player=item.player,

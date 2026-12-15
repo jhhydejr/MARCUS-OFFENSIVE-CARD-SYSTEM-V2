@@ -8,7 +8,7 @@
       "geometry_id": "GEOM-DRW-11-DBLS-LT-001",
       "drawing_id": "DRW-11-DBLS-LT-001",
       "call": "(11) DBLS LT",
-      "player_count": 10,
+      "player_count": 11,
       "status": "CANONICAL_DERIVED_EXACT_MIRROR",
       "file": "database/offense/formation_geometry/GEOM-DRW-11-DBLS-LT-001.json"
     },
@@ -16,7 +16,7 @@
       "geometry_id": "GEOM-DRW-11-DBLS-RT-001",
       "drawing_id": "DRW-11-DBLS-RT-001",
       "call": "(11) DBLS RT",
-      "player_count": 10,
+      "player_count": 11,
       "status": "BASELINE_CANDIDATE_PENDING_COACH_CONFIRMATION",
       "file": "database/offense/formation_geometry/GEOM-DRW-11-DBLS-RT-001.json"
     },
@@ -41,7 +41,7 @@
       "drawing_id": "DRW-11-TRIPS-LT-RH-001",
       "call": "RH (11) TRIPS LT",
       "player_count": 11,
-      "status": "DERIVED_FROM_SOURCE_BY_APPROVED_MIRROR",
+      "status": "DERIVED_FROM_APPROVED_MIRROR",
       "file": "database/offense/formation_geometry/GEOM-DRW-11-TRIPS-LT-RH-001.json"
     },
     {
@@ -49,7 +49,7 @@
       "drawing_id": "DRW-11-TRIPS-RT-LH-001",
       "call": "LH (11) TRIPS RT",
       "player_count": 11,
-      "status": "SOURCE_IMPORTED_NEEDS_COACH_APPROVAL",
+      "status": "COACH_APPROVED",
       "file": "database/offense/formation_geometry/GEOM-DRW-11-TRIPS-RT-LH-001.json"
     },
     {
@@ -73,7 +73,7 @@
       "drawing_id": "DRW-LH-11-TREY-LT-ON-001",
       "call": "LH (11) TREY LT ON",
       "player_count": 11,
-      "status": "SOURCE_IMPORTED_NEEDS_COACH_APPROVAL",
+      "status": "COACH_APPROVED",
       "file": "database/offense/formation_geometry/GEOM-DRW-LH-11-TREY-LT-ON-001.json"
     },
     {
@@ -97,7 +97,7 @@
       "drawing_id": "DRW-RH-11-TREY-RT-ON-001",
       "call": "RH (11) TREY RT ON",
       "player_count": 11,
-      "status": "DERIVED_FROM_SOURCE_BY_APPROVED_MIRROR",
+      "status": "DERIVED_FROM_APPROVED_MIRROR",
       "file": "database/offense/formation_geometry/GEOM-DRW-RH-11-TREY-RT-ON-001.json"
     },
     {
@@ -151,7 +151,7 @@
   ],
   "summary": {
     "geometry_object_count": 13,
-    "eleven_player_geometry_count": 11,
+    "eleven_player_geometry_count": 13,
     "source_candidate_count": 6
   }
 }
