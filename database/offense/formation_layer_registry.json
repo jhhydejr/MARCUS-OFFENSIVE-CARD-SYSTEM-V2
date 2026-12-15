@@ -56,12 +56,49 @@
       "ball_location_independent": true,
       "preserve_vertical_alignment": true,
       "definition": "Regardless of ball location, X and Z align at the top half of the numbers on their assigned sides.",
-      "source": "Coach correction 2026-12-15; existing approved formation SVGs supply each side\u2019s number-landmark coordinate.",
-      "dependent_relationship_source": "database/offense/FRM-11-DBLS-RT.json",
-      "dependent_relationship_formation_ids": [
-        "FRM-11-DBLS-RT",
-        "FRM-11-DBLS-LT"
-      ]
+      "source": "Coach correction 2026-12-15; existing approved formation SVGs supply each side\u2019s number-landmark coordinate."
+    },
+    {
+      "object_id": "ALIGN-H-BASE-MIDPOINT-001",
+      "object_type": "field_alignment_rule",
+      "status": "COACH_APPROVED",
+      "players": [
+        "H",
+        "Y"
+      ],
+      "definition": "Base H is off the ball, horizontally halfway between X or Z on H's side and the tackle or attached on-the-ball Y on that side. Detached Y in DBLS uses the same rule. In TRIPS, Y is off the ball and halfway between H and the tackle on their side.",
+      "horizontal_anchor": "SAME_SIDE_OUTSIDE_RECEIVER_TO_TACKLE_OR_ATTACHED_ON_LOS_Y_MIDPOINT",
+      "vertical_anchor": "PRESERVE_STORED_OFF_LOS_DEPTH",
+      "source": "Coach correction 2026-12-15",
+      "base_drawing_ids": [
+        "DRW-11-DBLS-RT-001",
+        "DRW-11-DBLS-LT-001",
+        "DRW-11-RT-ON-001",
+        "DRW-11-LT-ON-001",
+        "DRW-11-TRIPS-RT-LH-001",
+        "DRW-11-TRIPS-LT-RH-001",
+        "DRW-LH-11-TREY-LT-ON-001",
+        "DRW-RH-11-TREY-RT-ON-001"
+      ],
+      "attached_on_ball_y_drawing_ids": [
+        "DRW-11-RT-ON-001",
+        "DRW-11-LT-ON-001",
+        "DRW-LH-11-TREY-LT-ON-001",
+        "DRW-RH-11-TREY-RT-ON-001"
+      ],
+      "relocatable_native_asset_ids": [
+        "DRW-LH-11-TREY-LT-ON-001",
+        "DRW-RH-11-TREY-RT-ON-001",
+        "DRW-11-TRIPS-RT-LH-001",
+        "DRW-11-TRIPS-LT-RH-001"
+      ],
+      "scope": "Base alignments only; explicit motion or variation assets are not overwritten. Attached Y retains its stored tackle-relative offset. Detached Y uses the specified outside reference after H is placed.",
+      "detached_y_outside_reference_by_drawing_id": {
+        "DRW-11-DBLS-RT-001": "SAME_SIDE_X_OR_Z",
+        "DRW-11-DBLS-LT-001": "SAME_SIDE_X_OR_Z",
+        "DRW-11-TRIPS-RT-LH-001": "H",
+        "DRW-11-TRIPS-LT-RH-001": "H"
+      }
     }
   ]
 }
