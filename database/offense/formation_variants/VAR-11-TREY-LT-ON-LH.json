@@ -9,7 +9,7 @@
   "drawing_id": "DRW-LH-11-TREY-LT-ON-001",
   "coordinate_set_id": "COORD-11-TREY-LT-ON-LH-001",
   "renderer_profile_id": "HANDOFF_V1_1700x950",
-  "status": "SOURCE_IMPORTED_NEEDS_COACH_APPROVAL",
+  "status": "COACH_APPROVED",
   "variation_ids": [
     "VARIATION-ON-001"
   ],
