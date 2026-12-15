@@ -42,5 +42,26 @@
     "LOC-RH",
     "LOC-M"
   ],
-  "formation_variation_registry_id": "REGISTRY-FORMATION-VARIATIONS-001"
+  "formation_variation_registry_id": "REGISTRY-FORMATION-VARIATIONS-001",
+  "field_alignment_rules": [
+    {
+      "object_id": "ALIGN-XZ-NUMBERS-001",
+      "object_type": "field_alignment_rule",
+      "status": "COACH_APPROVED",
+      "players": [
+        "X",
+        "Z"
+      ],
+      "horizontal_anchor": "STORED_FIELD_NUMBER_LANDMARK",
+      "ball_location_independent": true,
+      "preserve_vertical_alignment": true,
+      "definition": "Regardless of ball location, X and Z align at the top half of the numbers on their assigned sides.",
+      "source": "Coach correction 2026-12-15; existing approved formation SVGs supply each side\u2019s number-landmark coordinate.",
+      "dependent_relationship_source": "database/offense/FRM-11-DBLS-RT.json",
+      "dependent_relationship_formation_ids": [
+        "FRM-11-DBLS-RT",
+        "FRM-11-DBLS-LT"
+      ]
+    }
+  ]
 }
