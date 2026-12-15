@@ -84,9 +84,9 @@ def test_offensive_slots_out_of_order_are_blocked():
         "LH (11) RT H ORBIT ON VS 4-2 STUD COV 4 READ"
     )
     assert result.call_grammar_validation.offense_valid is False
-    assert result.offense_slot_order_violations == ["motion_before_variation"]
+    assert result.offense_slot_order_violations == ["motion_before_modifier"]
     assert {
-        "object": "offense_order:motion_before_variation",
+        "object": "offense_order:motion_before_modifier",
         "reason": "CALL_ORDER_VIOLATION",
     } in result.blockers
 

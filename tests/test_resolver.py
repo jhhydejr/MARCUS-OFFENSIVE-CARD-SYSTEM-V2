@@ -76,7 +76,7 @@ def test_system_resolution_uses_registry_objects():
         "field_locations": "LOC-LH",
         "personnel": "PER-11",
         "formations": "FM-RT-001",
-        "variations": "VARIATION-ON-001",
+        "modifiers": "VARIATION-ON-001",
         "motions": "MOT-H-ORBIT",
         "defensive_personnel": "DEF-PER-4-2",
         "defensive_structures": "DEF-STRUCT-STUD",
