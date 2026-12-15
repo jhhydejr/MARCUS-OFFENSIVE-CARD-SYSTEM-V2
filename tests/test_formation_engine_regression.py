@@ -65,10 +65,10 @@ def test_twelve_call_pdf_packet_keeps_valid_cards_and_blockers(monkeypatch, tmp_
 
 # Only locations whose existing geometry can be safely reused may render.
 LOCATION_MATRIX = {
-    "DBLS RT": {"LM", "M", "RM"},
-    "DBLS LT": {"LM", "M", "RM"},
-    "RT ON": {"LM", "M", "RM"},
-    "LT ON": {"LM", "M", "RM"},
+    "DBLS RT": {"LH", "LM", "M", "RM", "RH"},
+    "DBLS LT": {"LH", "LM", "M", "RM", "RH"},
+    "RT ON": {"LH", "LM", "M", "RM", "RH"},
+    "LT ON": {"LH", "LM", "M", "RM", "RH"},
     "TRIPS RT": {"LH"},
     "TRIPS LT": {"RH"},
     "TREY LT ON": {"LH"},
@@ -86,8 +86,6 @@ def test_formation_location_matrix(formation, location, tmp_path):
     assert result.renderable == (location in LOCATION_MATRIX[formation])
     if not result.renderable:
         assert result.blockers
-        if formation in {"DBLS RT", "DBLS LT", "RT ON", "LT ON"}:
-            assert any("exact hash geometry required" in b["reason"] for b in result.blockers)
         return
     manifest = system.draw(call, tmp_path, card_type="FORMATION_CARD")
     assert manifest["coordinate_validation"]["valid"]
@@ -104,3 +102,23 @@ def test_formation_location_matrix(formation, location, tmp_path):
     anchors = system._field_location_anchors(ROOT / source["source_svg"])
     assert next(c.x for c in coordinates if c.player == "C") == pytest.approx(anchors[location], abs=0.001)
     assert call in PdfReader(tmp_path / "card.pdf").pages[0].extract_text()
+
+    # Compare rendered receiver positions directly to the original SVG field
+    # number landmarks. Do not compare the output to another translated value.
+    svg = ET.parse(ROOT / source["source_svg"]).getroot()
+    number_x = {float(e.get("x")) for e in svg.iter()
+                if e.tag.endswith("}text") and (e.text or "").strip().isdigit()
+                and e.get("transform", "").startswith("rotate(")}
+    left, right = min(number_x), max(number_x)
+    by_player = {c.player: c for c in coordinates}
+    assert sorted([by_player["X"].x, by_player["Z"].x]) == pytest.approx([left, right], abs=0.001)
+    for receiver in ("X", "Z"):
+        native = next(p for p in source["players"] if p["label"] == receiver)
+        assert by_player[receiver].y == native["svg_y"]
+        rendered, = [x for x in root.iter() if x.tag.endswith("}text")
+                     and x.get("data-player") == receiver]
+        assert float(rendered.get("x")) == pytest.approx(native["svg_x"], abs=0.001)
+    if formation.startswith("DBLS"):
+        for slot, a, b in (("H", "X", "LT"), ("Y", "RT", "Z")):
+            assert by_player[slot].x == pytest.approx(
+                (by_player[a].x + by_player[b].x) / 2, abs=0.001)

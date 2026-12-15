@@ -1796,11 +1796,37 @@ class MarcusSystem:
             if center_player is None:
                 raise MarcusError(f"Geometry {geometry_id} has no Center for field-location placement")
             dx = anchors[field_location] - center_player.x
+
+            # Coach-approved field anchors are independent of the ball.
+            # The existing source geometry already places X and Z on the
+            # printed number landmarks; preserve that exact coordinate.
+            layer_path = self.root / self.catalog["formation_layer_registry"]["file"]
+            layer = json.loads(layer_path.read_text(encoding="utf-8"))
+            rule, = [item for item in layer["field_alignment_rules"]
+                     if item["object_id"] == "ALIGN-XZ-NUMBERS-001"]
+            if (rule["status"] != "COACH_APPROVED"
+                    or not rule["ball_location_independent"]
+                    or rule["horizontal_anchor"] != "STORED_FIELD_NUMBER_LANDMARK"):
+                raise MarcusError("No approved receiver number anchor rule")
+            field_x = {
+                item.player: item.x if item.player in rule["players"] else item.x + dx
+                for item in coordinates
+            }
+            # Recompute only previously approved dependent relationships.
+            # The DBLS left record is an exact mirror, retaining player IDs.
+            if formation_id in rule["dependent_relationship_formation_ids"]:
+                relationship_path = self.root / rule["dependent_relationship_source"]
+                relationships = json.loads(relationship_path.read_text(encoding="utf-8"))["relationships"]
+                for relationship in relationships:
+                    if relationship["relationship"] == "HORIZONTAL_MIDPOINT":
+                        a, b = relationship["references"]
+                        field_x[relationship["target"]] = (field_x[a] + field_x[b]) / 2.0
+
             view_box = ET.parse(svg_path).getroot().get("viewBox", "").split()
             if len(view_box) == 4:
                 left, _, width, _ = map(float, view_box)
-                if any(item.x + dx - (item.radius or 0) < left
-                       or item.x + dx + (item.radius or 0) > left + width
+                if any(field_x[item.player] - (item.radius or 0) < left
+                       or field_x[item.player] + (item.radius or 0) > left + width
                        for item in coordinates):
                     raise MarcusError("Stored placement would clip a player; exact hash geometry required")
             if not motion:
@@ -1821,13 +1847,13 @@ class MarcusSystem:
                 if not spans:
                     raise MarcusError("Stored field sidelines could not be resolved")
                 left, right = max(spans, key=lambda span: span[1] - span[0])
-                if any(not left <= item.x + dx <= right for item in coordinates):
+                if any(not left <= field_x[item.player] <= right for item in coordinates):
                     raise MarcusError("Stored placement puts a player outside the sidelines; exact hash geometry required")
 
             coordinates = [
                 PlayerCoordinate(
                     player=item.player,
-                    x=item.x + dx,
+                    x=field_x[item.player],
                     y=item.y,
                     radius=item.radius,
                     los_status=item.los_status,
