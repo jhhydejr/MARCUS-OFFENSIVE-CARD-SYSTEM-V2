@@ -57,6 +57,7 @@ class CallSlotReport:
     schema: str
     card_type: str
     offense: tuple[CallSlotStatus, ...]
+    modifier: str | None
     defense_present: bool
     defense: tuple[CallSlotStatus, ...]
     missing_required_offense: tuple[str, ...]
@@ -75,6 +76,7 @@ class Resolution:
     personnel: str | None
     backfield: str | None
     formation: str | None
+    modifier: str | None
     variation: str | None
     motion: str | None
     shift: str | None
@@ -388,6 +390,7 @@ class MarcusSystem:
             "personnel": parsed.personnel,
             "backfield": self.effective_backfield(parsed)[0],
             "formation": parsed.formation,
+            "modifier": getattr(parsed, "modifier", None),
             "variation": parsed.variation,
             "motion": parsed.motion,
             "shift": parsed.shift,
@@ -500,6 +503,7 @@ class MarcusSystem:
             schema="marcus.call_slots.v1",
             card_type=grammar_validation.card_type,
             offense=offense,
+            modifier=offense_values["modifier"],
             defense_present=defense_present,
             defense=defense,
             missing_required_offense=tuple(grammar_validation.missing_offense_slots),
@@ -516,6 +520,7 @@ class MarcusSystem:
         personnel = parsed.personnel
         backfield, backfield_defaulted = self.effective_backfield(parsed)
         formation = parsed.formation
+        modifier = parsed.modifier
         variation = parsed.variation
         motion = parsed.motion
         shift = parsed.shift
@@ -564,6 +569,7 @@ class MarcusSystem:
         resolve("personnel", personnel, required=True)
         resolve("backfields", backfield)
         resolve("formations", formation, required=True)
+        resolve("modifiers", modifier)
         resolve("variations", variation)
         resolve("motions", motion)
         resolve("shifts", shift)
@@ -632,7 +638,7 @@ class MarcusSystem:
             variants = formation_record.get("resolved_variants", {})
             drawing_id = self._select_formation_drawing(
                 formation_record, personnel=personnel, field_location=field_location,
-                variation=variation, motion=motion,
+                modifier=modifier, variation=variation, motion=motion,
             )
 
             # A stored formation-only asset cannot silently stand in for a
@@ -687,7 +693,7 @@ class MarcusSystem:
             try:
                 self.generate_coordinates(
                     ids["formations"], personnel=personnel,
-                    field_location=field_location, variation=variation,
+                    field_location=field_location, modifier=modifier, variation=variation,
                     motion=motion, drawing_id=drawing_id,
                 )
             except MarcusError as exc:
@@ -697,7 +703,7 @@ class MarcusSystem:
         return Resolution(
             card_type=grammar_validation.card_type,
             source_call=call, normalized_call=n, field_location=field_location, personnel=personnel,
-            backfield=backfield, formation=formation, variation=variation, motion=motion, shift=shift,
+            backfield=backfield, formation=formation, modifier=modifier, variation=variation, motion=motion, shift=shift,
             protection=protection, play=play, tag=tag, structure=structure, front=front,
             game=game, pressure=pressure, blitz=blitz, coverage=coverage,
             defensive_personnel=defensive_personnel, defensive_structure=defensive_structure,
@@ -1350,6 +1356,7 @@ class MarcusSystem:
                 formation_id,
                 personnel=result.personnel,
                 field_location=result.field_location,
+                modifier=result.modifier,
                 variation=result.variation,
                 motion=result.motion,
                 drawing_id=result.drawing_id if result.drawing_id in self._load_geometry_index() else None,
@@ -1614,6 +1621,7 @@ class MarcusSystem:
         *,
         personnel: str | None,
         field_location: str | None,
+        modifier: str | None = None,
         variation: str | None,
         motion: str | None,
     ) -> str | None:
@@ -1625,7 +1633,7 @@ class MarcusSystem:
         if not personnel:
             return None
         variants = record.get("resolved_variants", {})
-        qualifiers = [value for value in (variation, motion) if value]
+        qualifiers = [value for value in (modifier, variation, motion) if value]
         if field_location:
             key = "|".join([personnel, field_location, *qualifiers])
             exact = variants.get(key, {})
@@ -1663,6 +1671,7 @@ class MarcusSystem:
         *,
         personnel: str | None = "11",
         field_location: str | None = None,
+        modifier: str | None = None,
         variation: str | None = None,
         motion: str | None = None,
     ) -> str:
@@ -1676,15 +1685,15 @@ class MarcusSystem:
 
         selected = self._select_formation_drawing(
             formation.record, personnel=personnel, field_location=field_location,
-            variation=variation, motion=motion,
+            modifier=modifier, variation=variation, motion=motion,
         )
         if selected:
             return selected
 
-        if variation or motion:
+        if modifier or variation or motion:
             candidate_keys: list[str] = []
-            with_location = [part for part in (personnel, field_location, variation, motion) if part]
-            without_location = [part for part in (personnel, variation, motion) if part]
+            with_location = [part for part in (personnel, field_location, modifier, variation, motion) if part]
+            without_location = [part for part in (personnel, modifier, variation, motion) if part]
             for parts in (with_location, without_location):
                 key = "|".join(parts)
                 if key and key not in candidate_keys:
@@ -1775,6 +1784,7 @@ class MarcusSystem:
         *,
         personnel: str | None = "11",
         field_location: str | None = None,
+        modifier: str | None = None,
         variation: str | None = None,
         motion: str | None = None,
         drawing_id: str | None = None,
@@ -1786,7 +1796,7 @@ class MarcusSystem:
         """
         drawing_id = drawing_id or self._drawing_for_coordinates(
             formation_id, personnel=personnel, field_location=field_location,
-            variation=variation, motion=motion
+            modifier=modifier, variation=variation, motion=motion
         )
         geometry_item = self._load_geometry_index().get(drawing_id)
         if geometry_item is None:

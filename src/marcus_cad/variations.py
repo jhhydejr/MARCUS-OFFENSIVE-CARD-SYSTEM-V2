@@ -8,7 +8,8 @@ class VariationError(ValueError):
     pass
 
 
-EXACT_RELATIONAL_VARIATIONS = {"ON", "HO", "DON", "HAY", "HAZE", "HOAX"}
+EXACT_RELATIONAL_MODIFIERS = {"ON", "HO", "DON"}
+EXACT_RELATIONAL_VARIATIONS = {"HAY", "HAZE", "HOAX"}
 
 
 def _index(players: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
@@ -38,11 +39,11 @@ def _swap_geometry(
     return result
 
 
-def apply_variation(
-    players: list[dict[str, Any]], variation: str
+def apply_modifier(
+    players: list[dict[str, Any]], modifier: str
 ) -> list[dict[str, Any]]:
-    """Apply only source-supported relational rules without inventing geometry."""
-    name = variation.upper().strip()
+    """Change LOS status only, leaving all coordinates untouched."""
+    name = modifier.upper().strip()
     result = deepcopy(players)
     indexed = _index(result)
 
@@ -65,6 +66,16 @@ def apply_variation(
         indexed["Y"]["los_status"] = "ON"
         indexed["H"]["los_status"] = "ON"
         return result
+
+    raise VariationError(f"{name} is not a formation modifier")
+
+
+def apply_variation(
+    players: list[dict[str, Any]], variation: str
+) -> list[dict[str, Any]]:
+    """Apply only source-supported positional variations."""
+    name = variation.upper().strip()
+    result = deepcopy(players)
 
     if name == "HAY":
         return _swap_geometry(result, "H", "Y")
