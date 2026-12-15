@@ -103,7 +103,8 @@
     "Present slots must appear in the approved numbered order; omitted optional slots do not change the order of remaining slots.",
     "Formation cards use only personnel, backfield, formation, variation, motion, and shift; personnel and formation are required.",
     "Scout cards do not require offensive play; play cards do require offensive play.",
-    "When no backfield is called, GUN is the coach-approved default backfield."
+    "When no backfield is called, GUN is the coach-approved default backfield.",
+    "Formation modifiers are part of the formation slot; separate from variations."
   ],
   "card_types": {
     "FORMATION_CARD": {
@@ -208,5 +209,12 @@
   },
   "defaults": {
     "backfield": "GUN"
+  },
+  "formation_modifier": {
+    "parent_slot": "formation",
+    "category": "modifiers",
+    "required": false,
+    "position": "after formation and before variation",
+    "rule": "Changes LOS status only; preserves horizontal formation location. Does not add a numbered slot."
   }
 }

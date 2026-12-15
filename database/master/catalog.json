@@ -279,21 +279,6 @@
       }
     },
     "variations": {
-      "ON": {
-        "id": "VARIATION-ON-001",
-        "status": "RECOVERED",
-        "rule": "Y moves ON the LOS; receiver on Y side moves OFF; horizontal geometry unchanged"
-      },
-      "HO": {
-        "id": "VARIATION-HO-001",
-        "status": "COACH_APPROVED",
-        "file": "database/offense/variations/VARIATION-HO-001.json"
-      },
-      "DON": {
-        "id": "VARIATION-DON-001",
-        "status": "SOURCE_VERIFIED_NEEDS_COACH_APPROVAL",
-        "file": "database/offense/variations/VARIATION-DON-001.json"
-      },
       "OPEN": {
         "id": "VARIATION-OPEN-001",
         "status": "SOURCE_VERIFIED_NEEDS_COACH_APPROVAL",
@@ -351,7 +336,24 @@
     "tags": {},
     "defensive_games": {},
     "defensive_pressures": {},
-    "defensive_blitzes": {}
+    "defensive_blitzes": {},
+    "modifiers": {
+      "ON": {
+        "id": "VARIATION-ON-001",
+        "status": "RECOVERED",
+        "rule": "Y moves ON the LOS; receiver on Y side moves OFF; horizontal geometry unchanged"
+      },
+      "HO": {
+        "id": "VARIATION-HO-001",
+        "status": "COACH_APPROVED",
+        "file": "database/offense/variations/VARIATION-HO-001.json"
+      },
+      "DON": {
+        "id": "VARIATION-DON-001",
+        "status": "SOURCE_VERIFIED_NEEDS_COACH_APPROVAL",
+        "file": "database/offense/variations/VARIATION-DON-001.json"
+      }
+    }
   },
   "drawings": {
     "DRW-11-DBLS-RT-001": {
@@ -505,8 +507,9 @@
     "file": "database/offense/variation_registry.json"
   },
   "canonical_terminology": {
-    "formation_change": "variation",
-    "prohibited_project_term": "modifier"
+    "formation_modifier": "modifier",
+    "formation_variation": "variation",
+    "modifier_rule": "ON, HO and DON change LOS status, not horizontal formation location."
   },
   "variation_source_occurrence_registry": {
     "id": "REGISTRY-VARIATION-SOURCE-OCCURRENCES-001",
