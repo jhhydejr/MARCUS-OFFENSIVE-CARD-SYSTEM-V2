@@ -101,6 +101,34 @@
         "DRW-11-TRIPS-RT-LH-001": "H",
         "DRW-11-TRIPS-LT-RH-001": "H"
       }
+    },
+    {
+      "object_id": "ALIGN-DBLS-MODIFIER-001",
+      "object_type": "field_alignment_rule",
+      "status": "COACH_APPROVED",
+      "source": "Coach confirmed DBLS RT ON and DBLS LT DON; 2026-12-15",
+      "base_drawing_ids": [
+        "DRW-11-DBLS-RT-001",
+        "DRW-11-DBLS-LT-001"
+      ],
+      "personnel": "11",
+      "modifier_status": {
+        "ON": {
+          "Y": "ON",
+          "Z": "OFF"
+        },
+        "HO": {
+          "H": "ON",
+          "X": "OFF"
+        },
+        "DON": {
+          "Y": "ON",
+          "Z": "OFF",
+          "H": "ON",
+          "X": "OFF"
+        }
+      },
+      "rule": "Keep all horizontal positions. Change receiver LOS depths using the same-side receiver pair from approved base drawing. Preserve all other coordinates. Both sides retain one eligible end."
     }
   ],
   "base_alignment_verification": {

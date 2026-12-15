@@ -34,8 +34,8 @@ def test_omitted_location_reuses_unique_approved_native_asset(bare, located, tmp
     assert players(bare) == players(located)
 
 @pytest.mark.parametrize("call", [
-    "(11) RT", "(11) LT", "(11) TREY RT", "(11) DBLS LT ON",
-    "(11) DBLS RT HO", "(11) RT H ORBIT", "RH (11) TRIPS RT HO",
+    "(11) RT", "(11) LT", "(11) TREY RT", "(11) DBLS LT ON HUG",
+    "(11) DBLS RT HO HUG", "(11) RT H ORBIT", "RH (11) TRIPS RT HO",
     "LH (11) RT ON H ORBIT", "(21) RT", "M (12) LT",
 ])
 def test_unstored_or_unapproved_geometry_cannot_fall_back(call):
@@ -49,7 +49,7 @@ def test_twelve_call_pdf_packet_keeps_valid_cards_and_blockers(monkeypatch, tmp_
     calls = [
         "(11) DBLS RT", "(11) DBLS LT", "(11) RT ON", "(11) LT ON",
         "(11) TRIPS RT", "(11) TRIPS LT", "(11) TREY LT ON", "(11) TREY RT ON",
-        "LH (11) TRIPS RT", "RH (11) TRIPS LT", "(11) RT", "(11) DBLS RT HO",
+        "LH (11) TRIPS RT", "RH (11) TRIPS LT", "(11) RT", "(11) DBLS RT HO HUG",
     ]
     client = TestClient(app)
     response = client.post("/api/pdf", json={"call": "\n".join(calls), "card_type": "FORMATION_CARD"})
@@ -151,3 +151,31 @@ def test_formation_location_matrix(formation, location, tmp_path):
         rendered_y, = [x for x in root.iter() if x.tag.endswith("}text")
                        and x.get("data-player") == "Y"]
         assert float(rendered_y.get("x")) == pytest.approx(y.x, abs=0.001)
+
+@pytest.mark.parametrize("direction", ["RT", "LT"])
+@pytest.mark.parametrize("location", ["LH", "LM", "M", "RM", "RH", None])
+@pytest.mark.parametrize("modifier,on", [("ON", {"X","Y"}), ("HO", {"H","Z"}), ("DON", {"H","Y"})])
+def test_dbls_modifier_preserves_horizontal_positions(direction, location, modifier, on, tmp_path):
+    import xml.etree.ElementTree as ET
+    system = MarcusSystem(ROOT)
+    call = " ".join(x for x in (location, "(11)", "DBLS", direction) if x)
+    base = system.parse(call, card_type="FORMATION_CARD")
+    modified = system.parse(f"{call} {modifier}", card_type="FORMATION_CARD")
+    assert modified.renderable, modified.blockers
+    assert modified.drawing_id == base.drawing_id
+    kwargs = dict(personnel="11", field_location=location, drawing_id=base.drawing_id)
+    original = {p.player:p for p in system.generate_coordinates(base.resolved_ids["formations"], **kwargs)}
+    updated = {p.player:p for p in system.generate_coordinates(base.resolved_ids["formations"], modifier=modifier, **kwargs)}
+    assert all(original[n].x == p.x for n,p in updated.items())
+    assert {n for n in ("X","H","Y","Z") if updated[n].los_status=="ON"} == on
+    assert all(updated[n].y == original["X" if n in on else "H"].y for n in ("X","H","Y","Z"))
+    assert all(updated[n] == original[n] for n in set(original)-{"X","H","Y","Z"})
+    manifest = system.draw(f"{call} {modifier}", tmp_path, card_type="FORMATION_CARD")
+    assert manifest["coordinate_validation"]["valid"]
+    assert f"{call} {modifier}" in PdfReader(tmp_path/"card.pdf").pages[0].extract_text()
+    root = ET.parse(tmp_path/"card.svg").getroot()
+    for n in ("X","H","Y","Z"):
+        label, = [e for e in root.iter() if e.tag.endswith("}text") and e.get("data-player")==n]
+        assert float(label.get("x")) == pytest.approx(updated[n].x, abs=0.001)
+        symbol, = [e for e in root.iter() if e.tag.endswith("}circle") and e.get("data-player")==n]
+        assert float(symbol.get("cy")) == pytest.approx(updated[n].y, abs=0.001)

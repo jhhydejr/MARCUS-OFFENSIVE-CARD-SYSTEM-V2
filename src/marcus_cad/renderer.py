@@ -78,7 +78,9 @@ def render_svg_from_scene(
     # Explicit field calls must print their actual requested location. Keep
     # native-location headings on calls that omit location (the stored asset
     # is still the authoritative drawing in that case).
-    if scene.normalized_call.split(" ", 1)[0] in {"LH", "LM", "M", "RM", "RH"}:
+    if (scene.normalized_call.split(" ", 1)[0] in {"LH", "LM", "M", "RM", "RH"}
+            or (scene.drawing_id in {"DRW-11-DBLS-RT-001", "DRW-11-DBLS-LT-001"}
+                and scene.normalized_call.split()[-1] in {"ON", "HO", "DON"})):
         headings = [element for element in root.iter()
                     if _local(element.tag) == "text"
                     and float(element.get("y", "999")) < 115]
