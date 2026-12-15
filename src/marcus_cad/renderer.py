@@ -75,6 +75,16 @@ def render_svg_from_scene(
     if metadata is None:
         metadata = ET.Element("metadata")
         root.insert(0, metadata)
+    # Explicit field calls must print their actual requested location. Keep
+    # native-location headings on calls that omit location (the stored asset
+    # is still the authoritative drawing in that case).
+    if scene.normalized_call.split(" ", 1)[0] in {"LH", "LM", "M", "RM", "RH"}:
+        headings = [element for element in root.iter()
+                    if _local(element.tag) == "text"
+                    and float(element.get("y", "999")) < 115]
+        if len(headings) != 1:
+            raise RendererError("Stored card does not have one identifiable title")
+        headings[0].text = scene.normalized_call
     ET.SubElement(
         metadata,
         "marcus-drawing-scene",
