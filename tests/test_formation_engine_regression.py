@@ -62,3 +62,45 @@ def test_twelve_call_pdf_packet_keeps_valid_cards_and_blockers(monkeypatch, tmp_
     pages = PdfReader(io.BytesIO(pdf.content)).pages
     assert len(pages) == 11
     assert "Blocked Calls Report" in pages[-1].extract_text()
+
+# Only locations whose existing geometry can be safely reused may render.
+LOCATION_MATRIX = {
+    "DBLS RT": {"LM", "M", "RM"},
+    "DBLS LT": {"LM", "M", "RM"},
+    "RT ON": {"LM", "M", "RM"},
+    "LT ON": {"LM", "M", "RM"},
+    "TRIPS RT": {"LH"},
+    "TRIPS LT": {"RH"},
+    "TREY LT ON": {"LH"},
+    "TREY RT ON": {"RH"},
+}
+
+@pytest.mark.parametrize("formation", LOCATION_MATRIX)
+@pytest.mark.parametrize("location", ["LH", "LM", "M", "RM", "RH"])
+def test_formation_location_matrix(formation, location, tmp_path):
+    import xml.etree.ElementTree as ET
+
+    system = MarcusSystem(ROOT)
+    call = f"{location} (11) {formation}"
+    result = system.parse(call, card_type="FORMATION_CARD")
+    assert result.renderable == (location in LOCATION_MATRIX[formation])
+    if not result.renderable:
+        assert result.blockers
+        if formation in {"DBLS RT", "DBLS LT", "RT ON", "LT ON"}:
+            assert any("exact hash geometry required" in b["reason"] for b in result.blockers)
+        return
+    manifest = system.draw(call, tmp_path, card_type="FORMATION_CARD")
+    assert manifest["coordinate_validation"]["valid"]
+    assert manifest["coordinate_validation"]["player_count"] == 11
+    root = ET.parse(tmp_path / "card.svg").getroot()
+    title, = [x for x in root.iter() if x.tag.endswith("}text") and float(x.get("y", "999")) < 115]
+    assert title.text == call
+    coordinates = system.generate_coordinates(
+        result.resolved_ids["formations"], personnel=result.personnel,
+        field_location=location, variation=result.variation, drawing_id=result.drawing_id,
+    )
+    geometry = system._load_geometry_index()[result.drawing_id]
+    source = json.loads((ROOT / geometry["file"]).read_text())
+    anchors = system._field_location_anchors(ROOT / source["source_svg"])
+    assert next(c.x for c in coordinates if c.player == "C") == pytest.approx(anchors[location], abs=0.001)
+    assert call in PdfReader(tmp_path / "card.pdf").pages[0].extract_text()

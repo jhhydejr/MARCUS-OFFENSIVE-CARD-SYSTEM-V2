@@ -680,6 +680,20 @@ class MarcusSystem:
                     blocker["suggested_calls"] = "; ".join(suggestions)
                 blockers.append(blocker)
 
+        # An advertised field placement must be geometrically possible before
+        # the card is marked renderable. Static composites remain unchanged.
+        if (drawing_id and field_location and not blockers
+                and grammar_validation.card_type == "FORMATION_CARD"):
+            try:
+                self.generate_coordinates(
+                    ids["formations"], personnel=personnel,
+                    field_location=field_location, variation=variation,
+                    motion=motion, drawing_id=drawing_id,
+                )
+            except MarcusError as exc:
+                blockers.append({"object": f"field_location:{field_location}",
+                                 "reason": str(exc)})
+
         return Resolution(
             card_type=grammar_validation.card_type,
             source_call=call, normalized_call=n, field_location=field_location, personnel=personnel,
@@ -1789,6 +1803,27 @@ class MarcusSystem:
                        or item.x + dx + (item.radius or 0) > left + width
                        for item in coordinates):
                     raise MarcusError("Stored placement would clip a player; exact hash geometry required")
+            if not motion:
+                # The canvas includes margins outside the playing field. Recover
+                # the actual sidelines from repeated full-width yard lines, not
+                # from guessed dimensions or the outer SVG edge.
+                field_lines: dict[tuple[float, float], int] = {}
+                for element in ET.parse(svg_path).getroot().iter():
+                    if element.tag.rsplit("}", 1)[-1] != "line":
+                        continue
+                    if not {"x1", "x2", "y1", "y2"}.issubset(element.attrib):
+                        continue
+                    x1, x2, y1, y2 = (float(element.get(k)) for k in ("x1", "x2", "y1", "y2"))
+                    if y1 == y2 and x1 != x2:
+                        span = (min(x1, x2), max(x1, x2))
+                        field_lines[span] = field_lines.get(span, 0) + 1
+                spans = [span for span, count in field_lines.items() if count >= 3]
+                if not spans:
+                    raise MarcusError("Stored field sidelines could not be resolved")
+                left, right = max(spans, key=lambda span: span[1] - span[0])
+                if any(not left <= item.x + dx <= right for item in coordinates):
+                    raise MarcusError("Stored placement puts a player outside the sidelines; exact hash geometry required")
+
             coordinates = [
                 PlayerCoordinate(
                     player=item.player,
