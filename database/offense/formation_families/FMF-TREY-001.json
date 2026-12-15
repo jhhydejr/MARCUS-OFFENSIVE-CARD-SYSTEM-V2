@@ -6,7 +6,7 @@
   "directional": true,
   "rules": [
     "TREY geometry is separate from variation state.",
-    "ON is a variation layer."
+    "ON is a formation modifier."
   ],
   "member_object_ids": [
     "FRM-11-TREY-LT-ON-LH",
@@ -36,8 +36,9 @@
       "status": "DERIVED_FROM_APPROVED_MIRROR"
     }
   ],
-  "supported_variations": [
+  "supported_variations": [],
+  "field_location_rule_id": "ALIGN-H-BASE-MIDPOINT-001",
+  "supported_modifiers": [
     "ON"
-  ],
-  "field_location_rule_id": "ALIGN-H-BASE-MIDPOINT-001"
+  ]
 }
