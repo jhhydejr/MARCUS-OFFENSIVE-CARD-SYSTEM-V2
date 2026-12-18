@@ -50,7 +50,7 @@ def test_allowed_scope_never_invents_geometry(call):
 @pytest.mark.parametrize("base", BASES)
 @pytest.mark.parametrize("location", ["LH", "LM", "M", "RM", "RH"])
 @pytest.mark.parametrize("variation,other", SWAPS.items())
-def test_swaps_reuse_complete_base_positions(base, location, variation, other):
+def test_swaps_preserve_player_los_status_and_depth(base, location, variation, other):
     system = MarcusSystem(ROOT)
     call = f"{location} (11) {base}"
     original = system.parse(call, card_type="FORMATION_CARD")
@@ -63,22 +63,29 @@ def test_swaps_reuse_complete_base_positions(base, location, variation, other):
             modifier=r.modifier, variation=r.variation, drawing_id=r.drawing_id)}
     a, b = coordinates(original), coordinates(modified)
     assert len(a) == len(b) == 11
-    assert b["H"] == a[other] and b[other] == a["H"]
+    assert b["H"] == (a[other][0], *a["H"][1:])
+    assert b[other] == (a["H"][0], *a[other][1:])
+    assert all(b[name][1:] == a[name][1:] for name in a)
     assert {k:v for k,v in a.items() if k not in {"H",other}} == {
         k:v for k,v in b.items() if k not in {"H",other}}
-    assert sorted((x,y) for x,y,_ in a.values()) == sorted((x,y) for x,y,_ in b.values())
+    assert sorted(x for x,_,_ in a.values()) == sorted(x for x,_,_ in b.values())
 
 
+@pytest.mark.parametrize("direction", ["RT", "LT"])
+@pytest.mark.parametrize("location", ["LH", "LM", "M", "RM", "RH"])
 @pytest.mark.parametrize("modifier", ["ON", "HO", "DON"])
 @pytest.mark.parametrize("variation,other", SWAPS.items())
-def test_dbls_modifiers_apply_before_swap(modifier, variation, other):
+def test_dbls_modifiers_apply_before_swap(direction, location, modifier, variation, other):
     s = MarcusSystem(ROOT)
-    r = s.parse(f"(11) DBLS RT {modifier} {variation}", card_type="FORMATION_CARD")
+    r = s.parse(f"{location} (11) DBLS {direction} {modifier} {variation}", card_type="FORMATION_CARD")
     assert r.renderable, r.blockers
-    b = s.generate_coordinates(r.resolved_ids["formations"], modifier=modifier, drawing_id=r.drawing_id)
-    a = s.generate_coordinates(r.resolved_ids["formations"], modifier=modifier, variation=variation, drawing_id=r.drawing_id)
-    assert [(p.x,p.y,p.los_status) for p in a if p.player == "H"] == [
-        (p.x,p.y,p.los_status) for p in b if p.player == other]
+    args = dict(modifier=modifier, field_location=location, drawing_id=r.drawing_id)
+    before = {p.player:p for p in s.generate_coordinates(r.resolved_ids["formations"], **args)}
+    after = {p.player:p for p in s.generate_coordinates(r.resolved_ids["formations"], variation=variation, **args)}
+    assert after["H"].x == before[other].x
+    assert after[other].x == before["H"].x
+    for name in before:
+        assert (after[name].y, after[name].los_status) == (before[name].y, before[name].los_status)
 
 
 def test_batch_pdf_exports_swaps_and_reports_blockers(monkeypatch, tmp_path):
@@ -101,9 +108,32 @@ def test_batch_pdf_exports_swaps_and_reports_blockers(monkeypatch, tmp_path):
     assert len(svgs) == 9
     for svg in svgs:
         scene = json.loads((svg.parent / "drawing_scene.json").read_text())
-        labels = {e.get("data-player"):e for e in ET.parse(svg).getroot().iter()
+        root = ET.parse(svg).getroot()
+        labels = {e.get("data-player"):e for e in root.iter()
                   if e.tag.endswith("}text") and e.get("data-player")}
+        circles = {e.get("data-player"):e for e in root.iter()
+                   if e.tag.endswith("}circle") and e.get("data-player")}
         for player in scene["offensive_players"]:
             if player["player"] in ("H","X","Y","Z"):
                 e = labels[player["player"]]
                 assert float(e.get("x")) == pytest.approx(player["x"], abs=.001)
+                assert float(circles[player["player"]].get("cx")) == pytest.approx(player["x"], abs=.001)
+                assert float(circles[player["player"]].get("cy")) == pytest.approx(player["y"], abs=.001)
+        # On unmodified DBLS, X/Z remain on and H/Y remain off in the actual SVG.
+        assert float(circles["X"].get("cy")) == float(circles["Z"].get("cy"))
+        assert float(circles["H"].get("cy")) == float(circles["Y"].get("cy"))
+        assert float(circles["X"].get("cy")) < float(circles["H"].get("cy"))
+
+@pytest.mark.parametrize("variation,other", SWAPS.items())
+def test_standalone_variation_preserves_eligibility(variation, other):
+    from marcus_cad.variations import apply_variation
+    original = [
+        {"label": "H", "svg_x": 100, "svg_y": 550, "los_status": "OFF"},
+        {"label": other, "svg_x": 500, "svg_y": 500, "los_status": "ON"},
+    ]
+    changed = apply_variation(original, variation)
+    assert changed == [
+        {**original[0], "svg_x": 500},
+        {**original[1], "svg_x": 100},
+    ]
+    assert original[0]["svg_x"] == 100

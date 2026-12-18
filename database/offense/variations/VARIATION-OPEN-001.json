@@ -3,7 +3,7 @@
   "object_type": "formation_variation",
   "canonical_name": "OPEN",
   "status": "COACH_APPROVED_GEOMETRY_PENDING",
-  "effect": "Y moves to the next open wide-receiver position, on the LOS. Exact alignment remains to be verified.",
+  "effect": "Y moves to the next open wide-receiver position, preserving his resolved on/off-LOS status. Exact alignment remains to be verified.",
   "source": {
     "archive": "Marcus_SVG_All_Available_Data_Handoff_v1.zip",
     "member": "Marcus_SVG_All_Available_Data_Handoff_v1/04_DATABASES/Marcus_Formation_Database_v1_5.json",
@@ -232,5 +232,6 @@
     "evidence_file": "sources/variations/OPEN_page_7.png"
   },
   "historical_source_effect": "Y moves to the open wide-receiver position while keeping normal Y on/off rule unless another modifier changes it.",
-  "approval_note": "Formation restrictions approved; specific RT/LT personnel and exact geometry pending. Historic occurrences are evidence only, not permission."
+  "approval_note": "Formation restrictions approved; specific RT/LT personnel and exact geometry pending. Historic occurrences are evidence only, not permission. Coach correction 2026-12-18: a variation cannot alter the player\u2019s on/off-LOS status; apply an explicit formation modifier for a LOS change.",
+  "historical_source_effect_before_los_correction": "Y moves to the next open wide-receiver position, on the LOS. Exact alignment remains to be verified."
 }
