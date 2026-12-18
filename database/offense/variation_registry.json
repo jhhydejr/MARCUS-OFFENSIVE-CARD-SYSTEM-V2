@@ -1,7 +1,7 @@
 {
   "registry_id": "REGISTRY-FORMATION-VARIATIONS-001",
   "object_type": "formation_variation_registry",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "status": "ACTIVE",
   "terminology": {
     "canonical_term": "variation",
@@ -86,7 +86,7 @@
     "HIDE": {
       "object_id": "VARIATION-HIDE-001",
       "file": "database/offense/variations/VARIATION-HIDE-001.json",
-      "status": "COACH_APPROVED_GEOMETRY_PENDING",
+      "status": "COACH_APPROVED",
       "source_occurrence_count": 7
     },
     "STACK": {

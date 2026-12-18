@@ -2,8 +2,8 @@
   "object_id": "VARIATION-HIDE-001",
   "object_type": "formation_variation",
   "canonical_name": "HIDE",
-  "status": "COACH_APPROVED_GEOMETRY_PENDING",
-  "effect": "H aligns like a tight end.",
+  "status": "COACH_APPROVED",
+  "effect": "H aligns 1 yard outside and 1 yard behind the tackle on his existing side of the formation, remaining off the LOS.",
   "source": {
     "archive": "Marcus_SVG_All_Available_Data_Handoff_v1.zip",
     "member": "Marcus_SVG_All_Available_Data_Handoff_v1/04_DATABASES/Marcus_Formation_Database_v1_5.json",
@@ -14,8 +14,15 @@
   },
   "geometry": {
     "status": "NOT_INVENTED",
-    "rule": "Add exact coordinates only from approved drawings or direct coach approval.",
-    "evidence_status": "REPRESENTATIVE_SOURCE_PAGE_CAPTURED"
+    "evidence_status": "WRITTEN_PLAYBOOK_RULE_AND_REPRESENTATIVE_SOURCE_PAGE",
+    "source": {
+      "document": "MARCUS Working Playbook",
+      "presentation_id": "1hLX7qW1Huq2MC2brT1O_7UM27UpRhgc6sZBrVY_1WBc",
+      "slide": 94,
+      "slide_object_id": "g3ba0065f5e7_0_132",
+      "quote": "HIDE TELLS THE H TO LINE UP 1X1 TO THE TACKLE."
+    },
+    "reference": "Existing side of H; representative DBLS HIDE shows H outside and behind the same-side tackle."
   },
   "compatibility": {
     "status": "SOURCE_OBSERVED",
@@ -176,5 +183,12 @@
     "evidence_file": "sources/variations/HIDE_page_3.png"
   },
   "historical_source_effect": "H reduces into a hidden/tight alignment behind or near the box-side structure shown in the source diagram.",
-  "approval_note": "Coach confirmed personnel and formation scope. Geometry is independently gated."
+  "approval_note": "Personnel and formation scope separately coach-approved; exact 1x1 rule recovered from the current written playbook. Latest universal variation LOS rule applies: if H is called on the LOS, reject the incompatible combination rather than changing his LOS status.",
+  "execution": {
+    "operation": "ALIGN_OFF_BALL_TO_TACKLE",
+    "player": "H",
+    "outside_yards": 1,
+    "behind_yards": 1,
+    "requires_off_los": true
+  }
 }

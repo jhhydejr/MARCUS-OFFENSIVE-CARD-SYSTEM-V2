@@ -34,7 +34,7 @@ def test_invalid_scope_is_reported(call, reason):
 
 @pytest.mark.parametrize("call", [
     "(11) TWINS RT OPEN", "(11) TRIO LT OPEN", "(12) RT WIDE",
-    "(11) DBLS RT HIDE", "(11) DBLS LT HUG", "(20) DBLS RT HUG",
+    "(11) DBLS LT HUG", "(20) DBLS RT HUG",
     "(11) DBLS RT SNUG", "(11) DBLS RT FLEX", "(11) DBLS RT SQUEEZE",
     "(11) DBLS RT STACK",
 ])
@@ -137,3 +137,62 @@ def test_standalone_variation_preserves_eligibility(variation, other):
         {**original[1], "svg_x": 100},
     ]
     assert original[0]["svg_x"] == 100
+
+@pytest.mark.parametrize("base", BASES)
+@pytest.mark.parametrize("location", ["LH", "LM", "M", "RM", "RH"])
+def test_hide_is_one_by_one_on_existing_side(base, location):
+    s = MarcusSystem(ROOT)
+    original = s.parse(f"{location} (11) {base}", card_type="FORMATION_CARD")
+    changed = s.parse(f"{location} (11) {base} HIDE", card_type="FORMATION_CARD")
+    assert original.renderable and changed.renderable, changed.blockers
+    def coords(r):
+        return {p.player: p for p in s.generate_coordinates(
+            r.resolved_ids["formations"], personnel=r.personnel,
+            field_location=r.field_location, modifier=r.modifier,
+            variation=r.variation, drawing_id=r.drawing_id)}
+    a, b = coords(original), coords(changed)
+    assert len(a) == len(b) == 11
+    side = 1 if a["H"].x > a["C"].x else -1
+    tackle, = [a[n] for n in ("LT","RT") if side * (a[n].x - a["C"].x) > 0]
+    # Independent expected scales for the approved 1600x920 and 1700x950
+    # field templates; not derived from the operation under test.
+    sx, sy = (1490 / (160 / 3), 680 / 30) if "DBLS" in base else (1580 / (160 / 3), 24)
+    assert b["H"].x == pytest.approx(tackle.x + side * sx, abs=.001)
+    assert b["H"].y == pytest.approx(tackle.y + sy, abs=.001)
+    assert b["H"].los_status == a["H"].los_status
+    assert b["H"].y > tackle.y
+    assert all(a[k] == b[k] for k in a if k != "H")
+
+
+@pytest.mark.parametrize("direction", ["RT", "LT"])
+@pytest.mark.parametrize("location", ["LH", "LM", "M", "RM", "RH"])
+@pytest.mark.parametrize("modifier", ["HO", "DON"])
+def test_hide_does_not_move_an_on_ball_h_off(direction, location, modifier):
+    s = MarcusSystem(ROOT)
+    r = s.parse(f"{location} (11) DBLS {direction} {modifier} HIDE", card_type="FORMATION_CARD")
+    assert not r.renderable
+    assert any("HIDE requires H off the LOS" in b["reason"] for b in r.blockers)
+
+
+@pytest.mark.parametrize("direction", ["RT", "LT"])
+def test_hide_preserves_on_modifier(direction):
+    s = MarcusSystem(ROOT)
+    r = s.parse(f"(11) DBLS {direction} ON HIDE", card_type="FORMATION_CARD")
+    assert r.renderable, r.blockers
+    args = dict(modifier=r.modifier, drawing_id=r.drawing_id)
+    before = {p.player:p for p in s.generate_coordinates(r.resolved_ids["formations"], **args)}
+    after = {p.player:p for p in s.generate_coordinates(r.resolved_ids["formations"], variation=r.variation, **args)}
+    assert after["H"].los_status == "OFF"
+    assert after["H"].y > before["H"].y
+    assert all(before[k] == after[k] for k in before if k != "H")
+
+@pytest.mark.parametrize("variation", ["HIDE", "HAY", "HAZE", "HOAX"])
+def test_variation_title_includes_variation_without_explicit_location(variation, tmp_path):
+    call = f"(11) DBLS RT {variation}"
+    s = MarcusSystem(ROOT)
+    manifest = s.draw(call, tmp_path, card_type="FORMATION_CARD")
+    assert manifest["coordinate_validation"]["valid"]
+    tree = ET.parse(tmp_path / "card.svg")
+    heading, = [e for e in tree.getroot().iter()
+                if e.tag.endswith("}text") and float(e.get("y", "999")) < 115]
+    assert heading.text == call

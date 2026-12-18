@@ -346,7 +346,7 @@
       },
       "HIDE": {
         "id": "VARIATION-HIDE-001",
-        "status": "COACH_APPROVED_GEOMETRY_PENDING",
+        "status": "COACH_APPROVED",
         "file": "database/offense/variations/VARIATION-HIDE-001.json"
       },
       "STACK": {
