@@ -513,6 +513,24 @@ class MarcusSystem:
             valid=grammar_validation.valid,
         )
 
+    def _variation_definition(self, name: str) -> dict[str, Any]:
+        canonical = self.registry.require("variations", name)
+        return json.loads((self.root / canonical.record["file"]).read_text(encoding="utf-8"))
+
+    def _variation_scope_blocker(
+        self, name: str, personnel: str | None, formation: str | None,
+    ) -> str | None:
+        scope = self._variation_definition(name)["compatibility"]["approved_scope"]
+        if scope["personnel"] != "ALL" and personnel not in scope["personnel"]:
+            return "VARIATION_NOT_APPROVED_FOR_PERSONNEL"
+        if formation and scope["formations"] != "ALL":
+            family = formation.split()[0]
+            if family in scope.get("personnel_dependent_formations", []):
+                return "VARIATION_FORMATION_PERSONNEL_APPROVAL_PENDING"
+            if family not in scope["formations"]:
+                return "VARIATION_NOT_APPROVED_FOR_FORMATION"
+        return None
+
     def parse(self, call: str, *, card_type: str = "SCOUT_CARD") -> Resolution:
         parsed = self.parser.parse(call)
         n = parsed.normalized_call
@@ -557,7 +575,7 @@ class MarcusSystem:
             sources[category] = source.file if source else "database/master/catalog.json"
             status = canonical.status
             if (category == "modifiers" and key == "DON" and personnel == "11"
-                    and formation in {"DBLS RT", "DBLS LT"} and not variation and not motion):
+                    and formation in {"DBLS RT", "DBLS LT"} and not motion):
                 rule = self._field_alignment_rule("ALIGN-DBLS-MODIFIER-001")
                 if key in rule["modifier_status"]:
                     return
@@ -576,6 +594,10 @@ class MarcusSystem:
         resolve("formations", formation, required=True)
         resolve("modifiers", modifier)
         resolve("variations", variation)
+        if variation and "variations" in ids:
+            reason = self._variation_scope_blocker(variation, personnel, formation)
+            if reason:
+                blockers.append({"object": f"variations:{variation}", "reason": reason})
         resolve("motions", motion)
         resolve("shifts", shift)
         resolve("protections", protection)
@@ -693,7 +715,7 @@ class MarcusSystem:
 
         # An advertised field placement must be geometrically possible before
         # the card is marked renderable. Static composites remain unchanged.
-        if (drawing_id and (field_location or modifier) and not blockers
+        if (drawing_id and (field_location or modifier or variation) and not blockers
                 and grammar_validation.card_type == "FORMATION_CARD"):
             try:
                 self.generate_coordinates(
@@ -1650,6 +1672,14 @@ class MarcusSystem:
         # move players but not the motion path. Only exact composites qualify.
         if generic.get("drawing_id") and not (field_location and motion):
             return generic["drawing_id"]
+        if variation and not motion:
+            definition = self._variation_definition(variation)
+            if (definition["status"] == "COACH_APPROVED"
+                    and definition.get("execution", {}).get("operation") == "SWAP_POSITIONS"):
+                return self._select_formation_drawing(
+                    record, personnel=personnel, field_location=field_location,
+                    modifier=modifier, variation=None, motion=None,
+                )
         if modifier and not variation and not motion:
             rule = self._field_alignment_rule("ALIGN-DBLS-MODIFIER-001")
             if (personnel == rule["personnel"] and modifier in rule["modifier_status"]
@@ -1804,6 +1834,21 @@ class MarcusSystem:
         No coordinates are synthesized. The formation ID is resolved through the
         canonical catalog, then linked to a stored drawing and geometry object.
         """
+        # Preserve the legacy direct coordinate API for LOS-only modifiers.
+        if variation and self.registry.resolve("modifiers", variation) and not modifier:
+            modifier, variation = variation, None
+        if variation:
+            formation = self.registry.by_id(formation_id)
+            if formation is None or formation.category != "formations":
+                raise MarcusError(f"Unknown formation id: {formation_id}")
+            reason = self._variation_scope_blocker(variation, personnel, formation.key)
+            if reason:
+                raise MarcusError(reason)
+            definition = self._variation_definition(variation)
+            if (definition["status"] != "COACH_APPROVED"
+                    or definition.get("execution", {}).get("operation") != "SWAP_POSITIONS"
+                    or motion):
+                raise MarcusError(f"No approved geometry variant: {variation} requires approved exact geometry")
         drawing_id = drawing_id or self._drawing_for_coordinates(
             formation_id, personnel=personnel, field_location=field_location,
             modifier=modifier, variation=variation, motion=motion
@@ -1917,7 +1962,7 @@ class MarcusSystem:
 
         elif not motion:
             coordinates = self._apply_base_slot_alignments(coordinates, drawing_id)
-        if modifier and not variation and not motion:
+        if modifier and not motion:
             rule = self._field_alignment_rule("ALIGN-DBLS-MODIFIER-001")
             if drawing_id in rule["base_drawing_ids"]:
                 changes = rule["modifier_status"].get(modifier)
@@ -1937,4 +1982,17 @@ class MarcusSystem:
                     raise MarcusError("DBLS modifier must preserve two receiver ends on LOS")
                 coordinates = [replace(p, y=centers[status[p.player]], los_status=status[p.player])
                                if p.player in status else p for p in coordinates]
+        if variation:
+            # Exchange complete alignment positions (including LOS depth and
+            # status), not the identities or source of the player symbols.
+            first, second = definition["execution"]["players"]
+            by_player = {p.player: p for p in coordinates}
+            if first not in by_player or second not in by_player:
+                raise MarcusError(f"{variation} requires both {first} and {second} in the formation")
+            a, b = by_player[first], by_player[second]
+            replacements = {
+                first: replace(a, x=b.x, y=b.y, los_status=b.los_status),
+                second: replace(b, x=a.x, y=a.y, los_status=a.los_status),
+            }
+            coordinates = [replacements.get(p.player, p) for p in coordinates]
         return coordinates
