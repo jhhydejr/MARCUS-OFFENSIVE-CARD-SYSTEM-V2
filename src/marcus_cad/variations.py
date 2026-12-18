@@ -16,7 +16,7 @@ def _index(players: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
     return {str(player["label"]): player for player in players}
 
 
-def _swap_geometry(
+def swap_horizontal_positions(
     players: list[dict[str, Any]], first: str, second: str
 ) -> list[dict[str, Any]]:
     result = deepcopy(players)
@@ -24,10 +24,9 @@ def _swap_geometry(
     if first not in indexed or second not in indexed:
         raise VariationError(f"Required players are missing: {first}, {second}")
 
-    geometry_fields = (
-        "svg_x", "svg_y", "x", "y", "los_status", "alignment",
-        "landmark", "side", "split"
-    )
+    # Only horizontal coordinates are exchanged; every other field belongs
+    # to the named player, including LOS eligibility and depth.
+    geometry_fields = ("svg_x", "x")
     a = indexed[first]
     b = indexed[second]
     for field in geometry_fields:
@@ -75,16 +74,14 @@ def apply_variation(
 ) -> list[dict[str, Any]]:
     """Apply only source-supported positional variations."""
     name = variation.upper().strip()
-    result = deepcopy(players)
-
     if name == "HAY":
-        return _swap_geometry(result, "H", "Y")
+        return swap_horizontal_positions(players, "H", "Y")
 
     if name == "HAZE":
-        return _swap_geometry(result, "H", "Z")
+        return swap_horizontal_positions(players, "H", "Z")
 
     if name == "HOAX":
-        return _swap_geometry(result, "H", "X")
+        return swap_horizontal_positions(players, "H", "X")
 
     raise VariationError(
         f"{name} requires approved exact geometry before executable application"

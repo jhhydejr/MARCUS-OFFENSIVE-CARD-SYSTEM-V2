@@ -13,6 +13,7 @@ from typing import Any
 from .parser import CatalogDrivenParser
 from .resolver import ObjectRegistry
 from .database_index import DatabaseObjectIndex
+from .variations import swap_horizontal_positions, VariationError
 from .renderer import (
     DrawingSceneRenderInput,
     RenderAssignmentBinding,
@@ -1675,7 +1676,7 @@ class MarcusSystem:
         if variation and not motion:
             definition = self._variation_definition(variation)
             if (definition["status"] == "COACH_APPROVED"
-                    and definition.get("execution", {}).get("operation") == "SWAP_POSITIONS"):
+                    and definition.get("execution", {}).get("operation") == "SWAP_HORIZONTAL_POSITIONS"):
                 return self._select_formation_drawing(
                     record, personnel=personnel, field_location=field_location,
                     modifier=modifier, variation=None, motion=None,
@@ -1846,7 +1847,7 @@ class MarcusSystem:
                 raise MarcusError(reason)
             definition = self._variation_definition(variation)
             if (definition["status"] != "COACH_APPROVED"
-                    or definition.get("execution", {}).get("operation") != "SWAP_POSITIONS"
+                    or definition.get("execution", {}).get("operation") != "SWAP_HORIZONTAL_POSITIONS"
                     or motion):
                 raise MarcusError(f"No approved geometry variant: {variation} requires approved exact geometry")
         drawing_id = drawing_id or self._drawing_for_coordinates(
@@ -1983,16 +1984,16 @@ class MarcusSystem:
                 coordinates = [replace(p, y=centers[status[p.player]], los_status=status[p.player])
                                if p.player in status else p for p in coordinates]
         if variation:
-            # Exchange complete alignment positions (including LOS depth and
-            # status), not the identities or source of the player symbols.
+            # Apply the same horizontal-only swap operation as the reusable
+            # variation helper; a player's LOS status and depth never move.
             first, second = definition["execution"]["players"]
-            by_player = {p.player: p for p in coordinates}
-            if first not in by_player or second not in by_player:
-                raise MarcusError(f"{variation} requires both {first} and {second} in the formation")
-            a, b = by_player[first], by_player[second]
-            replacements = {
-                first: replace(a, x=b.x, y=b.y, los_status=b.los_status),
-                second: replace(b, x=a.x, y=a.y, los_status=a.los_status),
-            }
-            coordinates = [replacements.get(p.player, p) for p in coordinates]
+            try:
+                swapped = swap_horizontal_positions(
+                    [{"label": p.player, "x": p.x} for p in coordinates],
+                    first, second,
+                )
+            except VariationError as exc:
+                raise MarcusError(str(exc)) from exc
+            x_by_player = {p["label"]: p["x"] for p in swapped}
+            coordinates = [replace(p, x=x_by_player[p.player]) for p in coordinates]
         return coordinates
