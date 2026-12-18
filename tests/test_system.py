@@ -239,7 +239,7 @@ def test_variation_registry_uses_supplied_playbook_list():
     assert registry["terminology"]["canonical_term"] == "variation"
     assert registry["variation_order"] == [
         "OPEN", "WIDE", "HUG", "HAY",
-        "HAZE", "HOAX", "SNUG", "FLEX", "SQUEEZE", "HIDE"
+        "HAZE", "HOAX", "SNUG", "FLEX", "SQUEEZE", "HIDE", "STACK"
     ]
 
 

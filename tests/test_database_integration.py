@@ -15,7 +15,7 @@ def test_database_index_links_real_football_objects():
     report = index.report(catalog)
     assert report["valid"] is True
     assert report["database_file_links"] >= 20
-    assert report["catalog_object_count"] == 37
+    assert report["catalog_object_count"] == 42
     assert index.resolve("MOT-H-ORBIT").file == "database/offense/MOT-H-ORBIT.json"
     assert index.resolve("COV-4-READ").file == "database/defense/COV-4-READ.json"
 
