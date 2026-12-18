@@ -215,6 +215,26 @@
             "status": "DERIVED_FROM_APPROVED_MIRROR"
           }
         }
+      },
+      "TWINS RT": {
+        "id": "FM-TWINS-RT-001",
+        "status": "TOKEN_RECOGNIZED_GEOMETRY_NOT_CANONICAL",
+        "source": "Supplied personnel diagrams; OPEN compatibility confirmed by coach"
+      },
+      "TWINS LT": {
+        "id": "FM-TWINS-LT-001",
+        "status": "TOKEN_RECOGNIZED_GEOMETRY_NOT_CANONICAL",
+        "source": "Supplied personnel diagrams; OPEN compatibility confirmed by coach"
+      },
+      "TRIO RT": {
+        "id": "FM-TRIO-RT-001",
+        "status": "TOKEN_RECOGNIZED_GEOMETRY_NOT_CANONICAL",
+        "source": "Supplied personnel diagrams; OPEN compatibility confirmed by coach"
+      },
+      "TRIO LT": {
+        "id": "FM-TRIO-LT-001",
+        "status": "TOKEN_RECOGNIZED_GEOMETRY_NOT_CANONICAL",
+        "source": "Supplied personnel diagrams; OPEN compatibility confirmed by coach"
       }
     },
     "motions": {
@@ -281,53 +301,58 @@
     "variations": {
       "OPEN": {
         "id": "VARIATION-OPEN-001",
-        "status": "SOURCE_VERIFIED_NEEDS_COACH_APPROVAL",
+        "status": "COACH_APPROVED_GEOMETRY_PENDING",
         "file": "database/offense/variations/VARIATION-OPEN-001.json"
       },
       "WIDE": {
         "id": "VARIATION-WIDE-001",
-        "status": "SOURCE_VERIFIED_NEEDS_COACH_APPROVAL",
+        "status": "COACH_APPROVED_GEOMETRY_PENDING",
         "file": "database/offense/variations/VARIATION-WIDE-001.json"
       },
       "HUG": {
         "id": "VARIATION-HUG-001",
-        "status": "SOURCE_VERIFIED_NEEDS_COACH_APPROVAL",
+        "status": "COACH_APPROVED_GEOMETRY_PENDING",
         "file": "database/offense/variations/VARIATION-HUG-001.json"
       },
       "HAY": {
         "id": "VARIATION-HAY-001",
-        "status": "SOURCE_VERIFIED_NEEDS_COACH_APPROVAL",
+        "status": "COACH_APPROVED",
         "file": "database/offense/variations/VARIATION-HAY-001.json"
       },
       "HAZE": {
         "id": "VARIATION-HAZE-001",
-        "status": "SOURCE_VERIFIED_NEEDS_COACH_APPROVAL",
+        "status": "COACH_APPROVED",
         "file": "database/offense/variations/VARIATION-HAZE-001.json"
       },
       "HOAX": {
         "id": "VARIATION-HOAX-001",
-        "status": "SOURCE_VERIFIED_NEEDS_COACH_APPROVAL",
+        "status": "COACH_APPROVED",
         "file": "database/offense/variations/VARIATION-HOAX-001.json"
       },
       "SNUG": {
         "id": "VARIATION-SNUG-001",
-        "status": "SOURCE_PATTERN_NEEDS_EXACT_GEOMETRY",
+        "status": "COACH_APPROVED_GEOMETRY_PENDING",
         "file": "database/offense/variations/VARIATION-SNUG-001.json"
       },
       "FLEX": {
         "id": "VARIATION-FLEX-001",
-        "status": "SOURCE_PATTERN_NEEDS_EXACT_GEOMETRY",
+        "status": "COACH_APPROVED_GEOMETRY_PENDING",
         "file": "database/offense/variations/VARIATION-FLEX-001.json"
       },
       "SQUEEZE": {
         "id": "VARIATION-SQUEEZE-001",
-        "status": "SOURCE_PATTERN_NEEDS_EXACT_GEOMETRY",
+        "status": "COACH_APPROVED_GEOMETRY_PENDING",
         "file": "database/offense/variations/VARIATION-SQUEEZE-001.json"
       },
       "HIDE": {
         "id": "VARIATION-HIDE-001",
-        "status": "SOURCE_PATTERN_NEEDS_EXACT_LANDMARK",
+        "status": "COACH_APPROVED_GEOMETRY_PENDING",
         "file": "database/offense/variations/VARIATION-HIDE-001.json"
+      },
+      "STACK": {
+        "id": "VARIATION-STACK-001",
+        "file": "database/offense/variations/VARIATION-STACK-001.json",
+        "status": "COACH_APPROVED_GEOMETRY_PENDING"
       }
     },
     "shifts": {},
