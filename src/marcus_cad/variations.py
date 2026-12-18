@@ -9,7 +9,8 @@ class VariationError(ValueError):
 
 
 EXACT_RELATIONAL_MODIFIERS = {"ON", "HO", "DON"}
-EXACT_RELATIONAL_VARIATIONS = {"HAY", "HAZE", "HOAX"}
+EXACT_RELATIONAL_VARIATIONS = {"HAY", "HAZE", "HOAX", "HIDE"}
+EXECUTABLE_OPERATIONS = {"SWAP_HORIZONTAL_POSITIONS", "ALIGN_OFF_BALL_TO_TACKLE"}
 
 
 def _index(players: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
@@ -35,6 +36,36 @@ def swap_horizontal_positions(
             b_value = b.get(field)
             a[field] = b_value
             b[field] = a_value
+    return result
+
+
+
+def align_off_ball_to_tackle(
+    players: list[dict[str, Any]], execution: dict[str, Any],
+    *, x_units_per_yard: float, y_units_per_yard: float,
+) -> list[dict[str, Any]]:
+    """Resolve a stored tackle-relative rule without changing LOS status."""
+    result = deepcopy(players)
+    indexed = _index(result)
+    name = execution["player"]
+    if not all(n in indexed for n in (name, "C", "LT", "RT")):
+        raise VariationError(f"{name} tackle alignment requires Center and both tackles")
+    player, center = indexed[name], indexed["C"]
+    if player["x"] == center["x"]:
+        raise VariationError(f"{name} has no defined formation side")
+    side = 1 if player["x"] > center["x"] else -1
+    tackles = [indexed[n] for n in ("LT", "RT")
+               if side * (indexed[n]["x"] - center["x"]) > 0]
+    if len(tackles) != 1:
+        raise VariationError("Tackle alignment requires exactly one same-side tackle")
+    tackle = tackles[0]
+    if execution["requires_off_los"] and (
+        player.get("los_status") not in (None, "OFF", "OFF_LOS")
+        or player["y"] <= tackle["y"]
+    ):
+        raise VariationError("HIDE requires H off the LOS; cannot apply an on-LOS modifier")
+    player["x"] = tackle["x"] + side * execution["outside_yards"] * x_units_per_yard
+    player["y"] = tackle["y"] + execution["behind_yards"] * y_units_per_yard
     return result
 
 

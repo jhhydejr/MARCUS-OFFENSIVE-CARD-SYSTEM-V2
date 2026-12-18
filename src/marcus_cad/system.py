@@ -13,7 +13,8 @@ from typing import Any
 from .parser import CatalogDrivenParser
 from .resolver import ObjectRegistry
 from .database_index import DatabaseObjectIndex
-from .variations import swap_horizontal_positions, VariationError
+from .variations import (swap_horizontal_positions, align_off_ball_to_tackle,
+                         EXECUTABLE_OPERATIONS, VariationError)
 from .renderer import (
     DrawingSceneRenderInput,
     RenderAssignmentBinding,
@@ -1427,6 +1428,7 @@ class MarcusSystem:
                 DrawingSceneRenderInput(
                     drawing_id=drawing_scene.drawing_id,
                     normalized_call=drawing_scene.normalized_call,
+                    force_call_title=bool(result.variation),
                     layer_order=tuple(layer.name for layer in drawing_scene.layers),
                     layout_id=card_layout.layout_id,
                     layout_sections=tuple(section.name for section in card_layout.sections),
@@ -1643,6 +1645,31 @@ class MarcusSystem:
             same_side_midpoint("Y", y_reference)
         return [players[item.player] for item in coordinates]
 
+    @staticmethod
+    def _field_yard_scales(svg_path: Path) -> tuple[float, float]:
+        """Read horizontal field width and vertical five-yard spacing from the stored SVG."""
+        spans: dict[tuple[float, float], set[float]] = {}
+        for e in ET.parse(svg_path).getroot().iter():
+            if e.tag.rsplit("}", 1)[-1] != "line":
+                continue
+            if not {"x1", "x2", "y1", "y2"}.issubset(e.attrib):
+                continue
+            x1, x2, y1, y2 = (float(e.get(k)) for k in ("x1", "x2", "y1", "y2"))
+            if y1 == y2 and x1 != x2:
+                spans.setdefault((min(x1, x2), max(x1, x2)), set()).add(y1)
+        candidates = [span for span, ys in spans.items() if len(ys) >= 3]
+        if not candidates:
+            raise MarcusError("Stored SVG has no complete yard-line scale")
+        span = max(candidates, key=lambda v: v[1] - v[0])
+        ys = sorted(spans[span])
+        steps = [b - a for a, b in zip(ys, ys[1:])]
+        mean = sum(steps) / len(steps)
+        if mean <= 0 or any(not math.isclose(step, mean, abs_tol=.005) for step in steps):
+            raise MarcusError("Stored yard-line intervals are inconsistent")
+        # Full football field width is 160 feet; stored full-width yard
+        # lines are five yards apart. X and Y may have different SVG scales.
+        return (span[1] - span[0]) / (160 / 3), mean / 5
+
     def _select_formation_drawing(
         self,
         record: dict[str, Any],
@@ -1676,7 +1703,7 @@ class MarcusSystem:
         if variation and not motion:
             definition = self._variation_definition(variation)
             if (definition["status"] == "COACH_APPROVED"
-                    and definition.get("execution", {}).get("operation") == "SWAP_HORIZONTAL_POSITIONS"):
+                    and definition.get("execution", {}).get("operation") in EXECUTABLE_OPERATIONS):
                 return self._select_formation_drawing(
                     record, personnel=personnel, field_location=field_location,
                     modifier=modifier, variation=None, motion=None,
@@ -1847,7 +1874,7 @@ class MarcusSystem:
                 raise MarcusError(reason)
             definition = self._variation_definition(variation)
             if (definition["status"] != "COACH_APPROVED"
-                    or definition.get("execution", {}).get("operation") != "SWAP_HORIZONTAL_POSITIONS"
+                    or definition.get("execution", {}).get("operation") not in EXECUTABLE_OPERATIONS
                     or motion):
                 raise MarcusError(f"No approved geometry variant: {variation} requires approved exact geometry")
         drawing_id = drawing_id or self._drawing_for_coordinates(
@@ -1984,16 +2011,25 @@ class MarcusSystem:
                 coordinates = [replace(p, y=centers[status[p.player]], los_status=status[p.player])
                                if p.player in status else p for p in coordinates]
         if variation:
-            # Apply the same horizontal-only swap operation as the reusable
-            # variation helper; a player's LOS status and depth never move.
-            first, second = definition["execution"]["players"]
+            execution = definition["execution"]
+            records = [{"label": p.player, "x": p.x, "y": p.y,
+                        "los_status": p.los_status} for p in coordinates]
             try:
-                swapped = swap_horizontal_positions(
-                    [{"label": p.player, "x": p.x} for p in coordinates],
-                    first, second,
-                )
+                if execution["operation"] == "SWAP_HORIZONTAL_POSITIONS":
+                    changed = swap_horizontal_positions(records, *execution["players"])
+                elif execution["operation"] == "ALIGN_OFF_BALL_TO_TACKLE":
+                    source = geometry.get("source_svg") or geometry_item.get("source_svg")
+                    svg_path = self.root / str(source or "")
+                    if not svg_path.is_file():
+                        raise MarcusError("Stored SVG is required for tackle-relative yard placement")
+                    sx, sy = self._field_yard_scales(svg_path)
+                    changed = align_off_ball_to_tackle(
+                        records, execution, x_units_per_yard=sx, y_units_per_yard=sy)
+                else:
+                    raise VariationError("Unsupported variation operation")
             except VariationError as exc:
                 raise MarcusError(str(exc)) from exc
-            x_by_player = {p["label"]: p["x"] for p in swapped}
-            coordinates = [replace(p, x=x_by_player[p.player]) for p in coordinates]
+            by_player = {p["label"]: p for p in changed}
+            coordinates = [replace(p, x=by_player[p.player]["x"], y=by_player[p.player]["y"])
+                           for p in coordinates]
         return coordinates
