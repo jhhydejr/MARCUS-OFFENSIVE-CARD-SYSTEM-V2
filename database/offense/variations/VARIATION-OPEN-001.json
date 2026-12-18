@@ -2,8 +2,8 @@
   "object_id": "VARIATION-OPEN-001",
   "object_type": "formation_variation",
   "canonical_name": "OPEN",
-  "status": "SOURCE_VERIFIED_NEEDS_COACH_APPROVAL",
-  "effect": "Y moves to the open wide-receiver position while keeping normal Y on/off rule unless another modifier changes it.",
+  "status": "COACH_APPROVED_GEOMETRY_PENDING",
+  "effect": "Y moves to the next open wide-receiver position, on the LOS. Exact alignment remains to be verified.",
   "source": {
     "archive": "Marcus_SVG_All_Available_Data_Handoff_v1.zip",
     "member": "Marcus_SVG_All_Available_Data_Handoff_v1/04_DATABASES/Marcus_Formation_Database_v1_5.json",
@@ -34,7 +34,25 @@
       "LT",
       "RT"
     ],
-    "rule": "Observed in supplied personnel diagrams; absence does not prove incompatibility."
+    "rule": "Observed in supplied personnel diagrams; absence does not prove incompatibility.",
+    "approved_scope": {
+      "authority": "COACH_APPROVED",
+      "personnel": "ALL",
+      "formations": [
+        "TWINS",
+        "TRIO"
+      ],
+      "personnel_dependent_formations": [
+        "RT",
+        "LT"
+      ],
+      "personnel_dependent_status": "NEEDS_EXACT_PERSONNEL_APPROVAL",
+      "source_observed_rt_lt_personnel": [
+        "12",
+        "21",
+        "22"
+      ]
+    }
   },
   "source_occurrences": [
     {
@@ -212,5 +230,7 @@
       "LT"
     ],
     "evidence_file": "sources/variations/OPEN_page_7.png"
-  }
+  },
+  "historical_source_effect": "Y moves to the open wide-receiver position while keeping normal Y on/off rule unless another modifier changes it.",
+  "approval_note": "Formation restrictions approved; specific RT/LT personnel and exact geometry pending. Historic occurrences are evidence only, not permission."
 }

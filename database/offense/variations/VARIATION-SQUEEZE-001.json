@@ -2,8 +2,8 @@
   "object_id": "VARIATION-SQUEEZE-001",
   "object_type": "formation_variation",
   "canonical_name": "SQUEEZE",
-  "status": "SOURCE_PATTERN_NEEDS_EXACT_GEOMETRY",
-  "effect": "Outside receivers reduce split toward the formation while inside structure remains intact.",
+  "status": "COACH_APPROVED_GEOMETRY_PENDING",
+  "effect": "Tighten receiver alignment on the Z side of the formation.",
   "source": {
     "archive": "Marcus_SVG_All_Available_Data_Handoff_v1.zip",
     "member": "Marcus_SVG_All_Available_Data_Handoff_v1/04_DATABASES/Marcus_Formation_Database_v1_5.json",
@@ -33,7 +33,12 @@
       "LT",
       "RT"
     ],
-    "rule": "Observed in supplied personnel diagrams; absence does not prove incompatibility."
+    "rule": "Observed in supplied personnel diagrams; absence does not prove incompatibility.",
+    "approved_scope": {
+      "authority": "COACH_APPROVED",
+      "personnel": "ALL",
+      "formations": "ALL"
+    }
   },
   "source_occurrences": [
     {
@@ -146,5 +151,7 @@
       "LT"
     ],
     "evidence_file": "sources/variations/SQUEEZE_page_2.png"
-  }
+  },
+  "historical_source_effect": "Outside receivers reduce split toward the formation while inside structure remains intact.",
+  "approval_note": "Coach confirmed personnel and formation scope. Geometry is independently gated."
 }

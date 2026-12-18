@@ -2,8 +2,8 @@
   "object_id": "VARIATION-HUG-001",
   "object_type": "formation_variation",
   "canonical_name": "HUG",
-  "status": "SOURCE_VERIFIED_NEEDS_COACH_APPROVAL",
-  "effect": "H aligns in the backfield near the QB on his formation side.",
+  "status": "COACH_APPROVED_GEOMETRY_PENDING",
+  "effect": "H aligns like a running back in the backfield.",
   "source": {
     "archive": "Marcus_SVG_All_Available_Data_Handoff_v1.zip",
     "member": "Marcus_SVG_All_Available_Data_Handoff_v1/04_DATABASES/Marcus_Formation_Database_v1_5.json",
@@ -34,7 +34,15 @@
       "LT",
       "RT"
     ],
-    "rule": "Observed in supplied personnel diagrams; absence does not prove incompatibility."
+    "rule": "Observed in supplied personnel diagrams; absence does not prove incompatibility.",
+    "approved_scope": {
+      "authority": "COACH_APPROVED",
+      "personnel": [
+        "11",
+        "20"
+      ],
+      "formations": "ALL"
+    }
   },
   "source_occurrences": [
     {
@@ -167,5 +175,7 @@
       "LT"
     ],
     "evidence_file": "sources/variations/HUG_page_3.png"
-  }
+  },
+  "historical_source_effect": "H aligns in the backfield near the QB on his formation side.",
+  "approval_note": "Coach confirmed personnel and formation scope. Geometry is independently gated."
 }
