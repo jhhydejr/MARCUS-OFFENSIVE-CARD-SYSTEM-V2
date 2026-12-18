@@ -3,7 +3,7 @@
   "object_type": "formation_variation",
   "canonical_name": "HAZE",
   "status": "COACH_APPROVED",
-  "effect": "H and Z exchange formation positions.",
+  "effect": "H and Z exchange horizontal alignments; each player retains his own on/off-LOS status and depth.",
   "source": {
     "archive": "Marcus_SVG_All_Available_Data_Handoff_v1.zip",
     "member": "Marcus_SVG_All_Available_Data_Handoff_v1/04_DATABASES/Marcus_Formation_Database_v1_5.json",
@@ -161,11 +161,11 @@
   },
   "historical_source_effect": "H and Z exchange formation positions.",
   "execution": {
-    "operation": "SWAP_POSITIONS",
+    "operation": "SWAP_HORIZONTAL_POSITIONS",
     "players": [
       "H",
       "Z"
     ]
   },
-  "approval_note": "Coach confirmed personnel and formation scope. Geometry is independently gated."
+  "approval_note": "Coach confirmed all personnel and formations, and that a position swap preserves each player\u2019s own LOS status and vertical alignment (2026-12-18)."
 }
