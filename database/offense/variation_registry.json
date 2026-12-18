@@ -1,7 +1,7 @@
 {
   "registry_id": "REGISTRY-FORMATION-VARIATIONS-001",
   "object_type": "formation_variation_registry",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "status": "ACTIVE",
   "terminology": {
     "canonical_term": "variation",
@@ -25,68 +25,74 @@
     "SNUG",
     "FLEX",
     "SQUEEZE",
-    "HIDE"
+    "HIDE",
+    "STACK"
   ],
   "variations": {
     "OPEN": {
       "object_id": "VARIATION-OPEN-001",
       "file": "database/offense/variations/VARIATION-OPEN-001.json",
-      "status": "SOURCE_VERIFIED_NEEDS_COACH_APPROVAL",
+      "status": "COACH_APPROVED_GEOMETRY_PENDING",
       "source_occurrence_count": 10
     },
     "WIDE": {
       "object_id": "VARIATION-WIDE-001",
       "file": "database/offense/variations/VARIATION-WIDE-001.json",
-      "status": "SOURCE_VERIFIED_NEEDS_COACH_APPROVAL",
+      "status": "COACH_APPROVED_GEOMETRY_PENDING",
       "source_occurrence_count": 7
     },
     "HUG": {
       "object_id": "VARIATION-HUG-001",
       "file": "database/offense/variations/VARIATION-HUG-001.json",
-      "status": "SOURCE_VERIFIED_NEEDS_COACH_APPROVAL",
+      "status": "COACH_APPROVED_GEOMETRY_PENDING",
       "source_occurrence_count": 7
     },
     "HAY": {
       "object_id": "VARIATION-HAY-001",
       "file": "database/offense/variations/VARIATION-HAY-001.json",
-      "status": "SOURCE_VERIFIED_NEEDS_COACH_APPROVAL",
+      "status": "COACH_APPROVED",
       "source_occurrence_count": 1
     },
     "HAZE": {
       "object_id": "VARIATION-HAZE-001",
       "file": "database/offense/variations/VARIATION-HAZE-001.json",
-      "status": "SOURCE_VERIFIED_NEEDS_COACH_APPROVAL",
+      "status": "COACH_APPROVED",
       "source_occurrence_count": 5
     },
     "HOAX": {
       "object_id": "VARIATION-HOAX-001",
       "file": "database/offense/variations/VARIATION-HOAX-001.json",
-      "status": "SOURCE_VERIFIED_NEEDS_COACH_APPROVAL",
+      "status": "COACH_APPROVED",
       "source_occurrence_count": 6
     },
     "SNUG": {
       "object_id": "VARIATION-SNUG-001",
       "file": "database/offense/variations/VARIATION-SNUG-001.json",
-      "status": "SOURCE_PATTERN_NEEDS_EXACT_GEOMETRY",
+      "status": "COACH_APPROVED_GEOMETRY_PENDING",
       "source_occurrence_count": 11
     },
     "FLEX": {
       "object_id": "VARIATION-FLEX-001",
       "file": "database/offense/variations/VARIATION-FLEX-001.json",
-      "status": "SOURCE_PATTERN_NEEDS_EXACT_GEOMETRY",
+      "status": "COACH_APPROVED_GEOMETRY_PENDING",
       "source_occurrence_count": 7
     },
     "SQUEEZE": {
       "object_id": "VARIATION-SQUEEZE-001",
       "file": "database/offense/variations/VARIATION-SQUEEZE-001.json",
-      "status": "SOURCE_PATTERN_NEEDS_EXACT_GEOMETRY",
+      "status": "COACH_APPROVED_GEOMETRY_PENDING",
       "source_occurrence_count": 6
     },
     "HIDE": {
       "object_id": "VARIATION-HIDE-001",
       "file": "database/offense/variations/VARIATION-HIDE-001.json",
-      "status": "SOURCE_PATTERN_NEEDS_EXACT_LANDMARK",
+      "status": "COACH_APPROVED_GEOMETRY_PENDING",
       "source_occurrence_count": 7
+    },
+    "STACK": {
+      "object_id": "VARIATION-STACK-001",
+      "file": "database/offense/variations/VARIATION-STACK-001.json",
+      "status": "COACH_APPROVED_GEOMETRY_PENDING"
     }
   },
   "source_occurrence_registry_id": "REGISTRY-VARIATION-SOURCE-OCCURRENCES-001",

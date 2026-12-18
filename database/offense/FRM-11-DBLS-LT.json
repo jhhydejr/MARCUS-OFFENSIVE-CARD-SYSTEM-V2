@@ -186,18 +186,9 @@
     }
   ],
   "variation_compatibility": {
-    "STACK": "TRUE",
     "STACK RT": "TRUE",
     "STACK LT": "TRUE",
-    "H STACK": "UNRESOLVED",
-    "SNUG": "TRUE",
-    "FLEX": "TRUE",
-    "SQUEEZE": "TRUE",
-    "HIDE": "TRUE",
-    "HUG": "TRUE",
-    "HOAX": "UNRESOLVED_NOT_LISTED",
-    "HAY": "UNRESOLVED",
-    "HAZE": "UNRESOLVED"
+    "H STACK": "UNRESOLVED"
   },
   "motions": {
     "status": "TOKENS_AVAILABLE_GEOMETRY_NOT_CANONICAL",
@@ -264,12 +255,13 @@
     }
   ],
   "unresolved_items": [
-    "DBLS compatibility for H STACK, HOAX, HAY, and HAZE is not explicit in the latest approved matrix.",
+    "H STACK compatibility remains unresolved; HAY, HAZE and HOAX use their approved variation objects.",
     "Motion and shift tokens are known, but their geometry is not canonical for this formation."
   ],
   "superseded_errors": [],
   "modifier_compatibility": {
     "ON": "TRUE",
     "HO": "TRUE"
-  }
+  },
+  "variation_compatibility_rule": "Use canonical variation objects for the eleven coach-reviewed variation names. This local matrix retains only separately named historical sub-variants."
 }
