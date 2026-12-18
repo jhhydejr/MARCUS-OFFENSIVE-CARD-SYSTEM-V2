@@ -2,7 +2,7 @@
   "object_id": "VARIATION-HAY-001",
   "object_type": "formation_variation",
   "canonical_name": "HAY",
-  "status": "SOURCE_VERIFIED_NEEDS_COACH_APPROVAL",
+  "status": "COACH_APPROVED",
   "effect": "H and Y exchange formation positions.",
   "source": {
     "archive": "Marcus_SVG_All_Available_Data_Handoff_v1.zip",
@@ -29,7 +29,12 @@
       "LT",
       "RT"
     ],
-    "rule": "Observed in supplied personnel diagrams; absence does not prove incompatibility."
+    "rule": "Observed in supplied personnel diagrams; absence does not prove incompatibility.",
+    "approved_scope": {
+      "authority": "COACH_APPROVED",
+      "personnel": "ALL",
+      "formations": "ALL"
+    }
   },
   "executable_rule": {
     "operation": "SWAP_PLAYER_GEOMETRY",
@@ -78,5 +83,14 @@
       "LT"
     ],
     "evidence_file": "sources/variations/HAY_page_9.png"
-  }
+  },
+  "historical_source_effect": "H and Y exchange formation positions.",
+  "execution": {
+    "operation": "SWAP_POSITIONS",
+    "players": [
+      "H",
+      "Y"
+    ]
+  },
+  "approval_note": "Coach confirmed personnel and formation scope. Geometry is independently gated."
 }

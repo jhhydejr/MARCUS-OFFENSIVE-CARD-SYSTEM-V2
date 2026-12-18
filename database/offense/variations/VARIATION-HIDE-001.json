@@ -2,8 +2,8 @@
   "object_id": "VARIATION-HIDE-001",
   "object_type": "formation_variation",
   "canonical_name": "HIDE",
-  "status": "SOURCE_PATTERN_NEEDS_EXACT_LANDMARK",
-  "effect": "H reduces into a hidden/tight alignment behind or near the box-side structure shown in the source diagram.",
+  "status": "COACH_APPROVED_GEOMETRY_PENDING",
+  "effect": "H aligns like a tight end.",
   "source": {
     "archive": "Marcus_SVG_All_Available_Data_Handoff_v1.zip",
     "member": "Marcus_SVG_All_Available_Data_Handoff_v1/04_DATABASES/Marcus_Formation_Database_v1_5.json",
@@ -34,7 +34,14 @@
       "LT",
       "RT"
     ],
-    "rule": "Observed in supplied personnel diagrams; absence does not prove incompatibility."
+    "rule": "Observed in supplied personnel diagrams; absence does not prove incompatibility.",
+    "approved_scope": {
+      "authority": "COACH_APPROVED",
+      "personnel": [
+        "11"
+      ],
+      "formations": "ALL"
+    }
   },
   "source_occurrences": [
     {
@@ -167,5 +174,7 @@
       "LT"
     ],
     "evidence_file": "sources/variations/HIDE_page_3.png"
-  }
+  },
+  "historical_source_effect": "H reduces into a hidden/tight alignment behind or near the box-side structure shown in the source diagram.",
+  "approval_note": "Coach confirmed personnel and formation scope. Geometry is independently gated."
 }

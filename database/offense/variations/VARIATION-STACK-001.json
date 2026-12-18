@@ -1,0 +1,24 @@
+{
+  "object_id": "VARIATION-STACK-001",
+  "object_type": "formation_variation",
+  "canonical_name": "STACK",
+  "geometry": {
+    "status": "NOT_INVENTED",
+    "rule": "Exact stack alignment requires coach-approved geometry."
+  },
+  "compatibility": {
+    "status": "COACH_APPROVED",
+    "approved_scope": {
+      "authority": "COACH_APPROVED",
+      "personnel": "ALL",
+      "formations": "ALL"
+    }
+  },
+  "source": {
+    "type": "COACH_INSTRUCTION",
+    "description": "Coach approved STACK for all personnel and formations."
+  },
+  "effect": "Receivers align in a stacked alignment.",
+  "status": "COACH_APPROVED_GEOMETRY_PENDING",
+  "approval_note": "Coach confirmed personnel and formation scope. Geometry is independently gated."
+}
