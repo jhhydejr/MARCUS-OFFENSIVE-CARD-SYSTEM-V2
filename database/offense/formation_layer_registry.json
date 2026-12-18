@@ -1,6 +1,6 @@
 {
   "registry_id": "REGISTRY-FORMATION-LAYERS-001",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "status": "ACTIVE",
   "resolution_order": [
     "personnel",
@@ -18,7 +18,7 @@
     "Field location does not redefine formation geometry.",
     "Variations transform a resolved formation.",
     "Concrete drawings reference reusable objects by ID.",
-    "Formation modifiers ON, HO and DON change LOS status only; variations are separate."
+    "Formation modifiers ON, HO and DON change LOS status only; variations preserve each player\u2019s resolved on/off-LOS status (see variation_execution_registry.json)."
   ],
   "formation_families": [
     "FMF-DBLS-001",

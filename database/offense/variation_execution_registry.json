@@ -1,6 +1,6 @@
 {
   "registry_id": "REGISTRY-VARIATION-EXECUTION-001",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "status": "ACTIVE",
   "executable_relational_variations": [
     "HAY",
@@ -24,5 +24,13 @@
     "HO",
     "DON"
   ],
-  "modifier_rule": "Change LOS status only, never horizontal coordinates. Rendering requires approved LOS depths and legal receiver alignments."
+  "modifier_rule": "Change LOS status only, never horizontal coordinates. Rendering requires approved LOS depths and legal receiver alignments.",
+  "variation_los_rule": {
+    "status": "COACH_APPROVED",
+    "source": "Coach correction 2026-12-18",
+    "scope": "All formation variations",
+    "preserve_player_los_status": true,
+    "swap_preserves_vertical_alignment": true,
+    "rule": "A variation changes alignment without changing which player is on or off the LOS. Resolve any explicitly called formation modifier first. HAY, HAZE and HOAX exchange horizontal positions only, retaining each player\u2019s own vertical alignment and LOS status. Other variations may change depth only within the resolved LOS status using approved geometry."
+  }
 }
